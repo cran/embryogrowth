@@ -274,7 +274,7 @@ plot.Nests2 <- function(x                                                       
     for (c in series) {
       Eret <- nids[[c]]$data
       d <- nids[[c]]$LayingTime + Eret[, "Time"]*60
-      lines(x=d, y=Eret[, "Temperatures C"], col=col[index])
+      lines(x=d, y=Eret[, "Temperatures C"], col=col[index], lty=lty[index], lwd=lwd[index])
       index <- index + 1
       tempsmatrix[which(c == series), match(d, dates)] <- Eret[, "Temperatures C"]
     }

@@ -153,7 +153,9 @@ plot.HatchingSuccess <- function(x, xlim=c(20, 40), ylim=c(0, 1),
     
     if ((polygon) & (!is.null(lty.CI))) {
       polygon(x=c(temperatures, rev(temperatures)), y=c(CIq["2.5%", ], rev(CIq["97.5%", ])), 
-              lty=lty.CI, lwd=lwd.CI, col=color.polygon)
+              lty=0, lwd=1, col=color.polygon)
+      lines(x = temperatures, y=CIq["2.5%", ], lty=lty.CI, lwd=lwd.CI)
+      lines(x = temperatures, y=CIq["97.5%", ], lty=lty.CI, lwd=lwd.CI)
     } else {
       if (!is.null(lty.CI)) {
         lines(x = temperatures, y=CIq["2.5%", ], lty=lty.CI, lwd=lwd.CI)

@@ -48,11 +48,13 @@ HatchingSuccess.lnL <- function(par, data, fixed.parameters=NULL,
   model <- HatchingSuccess.model(par=c(par, fixed.parameters), temperature=data[, column.Incubation.temperature])
   model <- ifelse(model == 0, 1E-9, model)
   model <- ifelse(model == 1, 1 - 1E-9, model)
-  lnL <- -sum(dbinom(x = data[, column.Hatched], size=data[, column.Hatched]+data[, column.NotHatched], prob=model, log=TRUE))
+  pr <- dbinom(x = data[, column.Hatched], size=data[, column.Hatched]+data[, column.NotHatched], prob=model, log=TRUE)
+  lnL <- -sum(pr)
   if (is.infinite(lnL)) {
     # print(par)
     lnL <- 1E9
   }
+  attributes(lnL) <- list(WAIC=pr)
   return(lnL)
 }
 

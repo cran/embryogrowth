@@ -21,7 +21,8 @@ HatchingSuccess.MHmcmc(
  },
   intermediate = NULL,
   filename = "intermediate.Rdata",
-  previous = NULL
+  previous = NULL,
+  WAIC = FALSE
 )
 }
 \arguments{
@@ -54,6 +55,8 @@ HatchingSuccess.MHmcmc(
 \item{filename}{If intermediate is not NULL, save intermediate result in this file}
 
 \item{previous}{Previous result to be continued. Can be the filename in which intermediate results are saved.}
+
+\item{WAIC}{If TRUE matrix or array are stored to be used with loo or waic.}
 }
 \value{
 A list with resultMCMC being mcmc.list object, resultLnL being likelihoods and parametersMCMC being the parameters used

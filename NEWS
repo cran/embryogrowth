@@ -1,10 +1,20 @@
 THIS IS THE CHANGELOG OF THE "embryogrowth" PACKAGE
 
-            CHANGES IN VERSION 10.2 (2025-06-16)
+            CHANGES IN VERSION 10.3 (2025-08-19)
+
+* New CRAN version - 10.3 (2025-08-08)
+
+            CHANGES IN VERSION 10.2.x (2025-08-07)
 
 * New CRAN version - 10.2 (2025-06-16)
+* Better color managment for HeterogeneityNests - 10.2.1 (2025-06-30)
+* Remove default values for metric size in searchR() - 10.2.2 (2025-07-08)
+* Minor change in HeterogeneityNests() - 10.2.3 (2025-07-15)
+* Authorize lwd and lty in absolute time in plot.Nest2() - 10.2.4 (2025-07-21)
+* WAIC option is included for Hatching.Success() - 10.2.5 (2025-08-06)
+* Cosmetic change in plot.HatchingSuccess() - 10.2.6 (2025-08-07)
 
-            CHANGES IN VERSION 10.1.6 (2025-06-12)
+            CHANGES IN VERSION 10.1.x (2025-06-12)
 
 * New CRAN version - 10.1 (2025-05-06)
 * New parameter for plot.tsd: show.observations.sd - 10.1.1 (2025-05-25)
@@ -14,7 +24,7 @@ THIS IS THE CHANGELOG OF THE "embryogrowth" PACKAGE
 * Bug correction for absolute plot in plot.Nest2 - 10.1.5 (2025-06-09)
 * can show only full or half heterogeneity - 10.1.6 (2025-06-09)
 
-            CHANGES IN VERSION 10.0 (2025-05-06)
+            CHANGES IN VERSION 10.0.x (2025-05-06)
 
 * New internal format for Nests objects - 10.0 (2025-02-10)
 * Bug for HeterogeneityNests() - 10.0.1 (2025-02-28)

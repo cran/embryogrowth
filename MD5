@@ -1,6 +1,6 @@
-cba455b6ec122aa2c9fe634c118cf8e5 *DESCRIPTION
+029530936651c831fad58127bd792ce6 *DESCRIPTION
 90e0f1268628f984596755d6f0fd95c0 *NAMESPACE
-fff1f3412237372859c160fe34e0c67b *NEWS
+c6ea6caa925c42b141e5f015610cee47 *NEWS
 b597db691d6216fa1e2c475c6ebe00c4 *R/ChangeSSM.R
 de728e5271eb0a98cfdae6155ee5962f *R/DatabaseNestingArea.R
 3f9c68d16bce4507f4115950d328875a *R/DatabaseTSD.R
@@ -12,15 +12,15 @@ de728e5271eb0a98cfdae6155ee5962f *R/DatabaseNestingArea.R
 8ecf2f9e820a46b394ea385af6847fbe *R/GenerateConstInc.R
 a0a71a7b392d655f5ea224f196e31867 *R/Generate_hatchling_metric.R
 35e56e8959c094494c95d4d1bf74a7a6 *R/Gompertz.R
-0060664a4a3e50106b0747d90d86285d *R/HatchingSuccess.MHmcmc.R
+32709dc878434688dfb8c907ddc54c69 *R/HatchingSuccess.MHmcmc.R
 d96d7812c5f35fffedd418b97d561426 *R/HatchingSuccess.MHmcmc_p.R
 0e97c1436e5a2942c80a8d899a49e1c9 *R/HatchingSuccess.fit.R
-5ab46f27f12c5ba5ab2e596118b815b7 *R/HatchingSuccess.lnL.R
+aaf62edb3342266b27c00017e33c8fbb *R/HatchingSuccess.lnL.R
 e89560d0fad80e1c719ab177ff9e0b90 *R/HatchingSuccess.logLik.R
 2914e863ac6a0e27cafecca2713adfb5 *R/HatchingSuccess.model.R
 010dec8b482bf6792f16119870e8f798 *R/HatchingSuccess.nobs.R
 b680a1e33b542f81e37966508c5e719f *R/HatchingSuccess.predict.R
-89af85f3d01979051dfdeea7a9e797af *R/HeterogeneityNests.R
+ed1d88709c64779cea327ad704f124a4 *R/HeterogeneityNests.R
 2be5d7ecf7c5dce1d79a26c606287fe2 *R/Linear.R
 b11c9534c6596ce3c67fef5a50a718f3 *R/MovingIncubation.R
 b94ce996b748ab92a549c1223a94c89d *R/P_TRT.R
@@ -34,7 +34,7 @@ b907ff2c6858002bb96118a2a2edeb89 *R/STRN_fit.R
 f088d88213c435a6943f356a565de3c5 *R/TSP.list.R
 d78580871f96d5f1eec16e2b04973058 *R/UpdateNests.R
 c47d11cd8a9f75c8d252132d1bb08e1d *R/calibrate.datalogger.R
-8668f18baa6a74eb32d8dbf580e10991 *R/embryogrowth-package.R
+a2db7f342372dc4a614d377006e4ef33 *R/embryogrowth-package.R
 25bed032eeadc50012ebaf0c3cd8c939 *R/fitSSM.R
 fb2784f4f0723f79065e6055b6070979 *R/gradientRichardson.R
 c033829d8a6e280ae4fe1bb710d3d857 *R/hessianRichardson.R
@@ -53,8 +53,8 @@ f8cbafa1cdcecca351e3d03cfcb64eca *R/integral.exponential.R
 7c851c74b6e6024a28b29d75b0f6b8d9 *R/nest.R
 be19e18c36458445de68e89a898610a2 *R/nobs.NestsResult.R
 0b634623925c1e479503f8f5f4807ddc *R/onAttach.R
-a6776e2eff04f14c9c762e96710e60c2 *R/plot.HatchingSuccess.R
-4fb27480dc47a11666084fee71b2f3df *R/plot.Nests.R
+c6e95c8a0588c418a5005d1e45fda0b8 *R/plot.HatchingSuccess.R
+8c9d5a2b784e8269aacccbe2918d2112 *R/plot.Nests.R
 2d07c77d9b45ac28eb602699ba166ae1 *R/plot.NestsResult.R
 1f255f7f9e30b9770f090b800e36bdf1 *R/plot.tsd.R
 646908d59b5c2ea7babdfaee5f90a303 *R/plotR.R
@@ -75,7 +75,7 @@ ac11413469a9d4450de40a66c686a6e7 *R/resultNest_mcmc_4p_SSM_Linear.R
 72b19253c3f5a33b038ee897a05b9ad8 *R/resultNest_mcmc_6p_SSM.R
 e20c5c6faee5b2e51bab005a75b1a578 *R/resultNest_mcmc_newp.R
 35318d314c83ac784a22f876ffc21002 *R/resultNest_newp.R
-93e1ed49ee4a8c72cafaffc6b316bcee *R/searchR.R
+c8acdf55c5ed5042cfcbf9186b1cad03 *R/searchR.R
 68de61de1cd17ba20c9d595cba60c615 *R/stages.R
 7acd6e718a279414b4d679fd0e7349ee *R/summary.Nests.R
 25c31f8fd3e7c034dc05d9d5940a15d5 *R/switch.transition.R
@@ -89,7 +89,7 @@ eb6db99b2c6aa3b2867c5f5753578d30 *R/uncertainty.datalogger.R
 562708edc61e761d347ed416de0afb62 *R/web.tsd.R
 074f7d6bb66667abcf6531d1bfef797e *R/weightmaxentropy.R
 528a376ebf9d682e9155e43d61ae3403 *R/weightmaxentropy_fit.R
-4dfe91578357b1478399161e532a5ddc *build/partial.rdb
+d0c0307e812255dbf3588563e66151ee *build/partial.rdb
 9e500868ae9e5cd1401eb7f4f64a6718 *data/DatabaseNestingArea.rda
 3a5caa4a2516eab2969d18db8e5a0c6d *data/DatabaseTSD.rda
 3c40ecf17f2aaa831b925f932771eb46 *data/ROSIE.rda
@@ -105,7 +105,7 @@ f617ec5396bf4675d97de4d04b2e2d12 *data/resultNest_4p_SSM_Linear.rda
 97b9bfdac903c288dd543f9ff951d29b *data/resultNest_4p_weight.rda
 5df89debadd84ed8968c38b572568a28 *data/resultNest_5p_Dallwitz.rda
 632faf5e10c27bb767829a23f8dd906a *data/resultNest_6p_SSM.rda
-48c621504ca66ecdc93e8169008d5710 *data/resultNest_mcmc_4p_SSM.rda
+2f52cc4e9230230833f8a91cae88faea *data/resultNest_mcmc_4p_SSM.rda
 1c484652fd9e8e2062ea10f93c2c3a62 *data/resultNest_mcmc_4p_SSM_Linear.rda
 8dcbae41efe35e80761df110ba39aae0 *data/resultNest_mcmc_6p_SSM.rda
 a73f02daea23ee27c4f4e6b084b5cdc3 *data/resultNest_mcmc_newp.rda
@@ -125,12 +125,12 @@ ef430fb3d8a3e377d8900d0962abc56a *man/GRTRN_MHmcmc.Rd
 79b022ab0373a238035153d71f6a4ba9 *man/GenerateAnchor.Rd
 3133af815eea7635a153912a41a129e7 *man/GenerateConstInc.Rd
 0dfeb06a1b12a07dbc9b72690d5d8d74 *man/Generate_hatchling_metric.Rd
-3288f1534928d3f102d11c162c1c5f36 *man/HatchingSuccess.MHmcmc.Rd
+57ba2b49bf8a645723af289eb75cb7d3 *man/HatchingSuccess.MHmcmc.Rd
 c4ec98974d409b5fcf8c86c656de0fdd *man/HatchingSuccess.MHmcmc_p.Rd
 a7f88056361c442867ca92f9e73bb4a6 *man/HatchingSuccess.fit.Rd
 60b6bc65219e3ba40193613f63648ee1 *man/HatchingSuccess.lnL.Rd
 cac5320acb9bfb7ad3495e4ae7e7aa32 *man/HatchingSuccess.model.Rd
-5a084c2b1cf7638b3b2ceede34fc67b8 *man/HeterogeneityNests.Rd
+3e6f1733babb3fd5d36692d084a533ce *man/HeterogeneityNests.Rd
 14ecce00c8f7d66b043d792d9a0155b3 *man/MovingIncubation.Rd
 29e3caee0043e191fe8e62b52511cfaf *man/P_TRT.Rd
 f3634a3b70eab2f51511d2e11e4f63df *man/ROSIE.Rd
@@ -144,7 +144,7 @@ f09bdfadd095891a137af83013f77641 *man/TSP.list.Rd
 437484c59e4109d64cff3e48d03b5368 *man/dydt.Gompertz.Rd
 afebe2254fef30771685f3f6086b0862 *man/dydt.exponential.Rd
 458d22837ab3882ae4c58b82aeaab43d *man/dydt.linear.Rd
-a0f726d777410e670546fe1095acd0e7 *man/embryogrowth-package.Rd
+e7884ea96d6e5727bfdc1e46d1b612da *man/embryogrowth-package.Rd
 932e00521663eebfa8ed7ad51a84144b *man/figures/E.png
 965f64d5e60f20aaa23aa8ca3a1b160e *man/hist.Nests2.Rd
 54c9b51eaa9d643f1ad70911c97de983 *man/hist.NestsResult.Rd
@@ -184,7 +184,7 @@ cb2230a88f1ad765e1015d8af7bd39e8 *man/resultNest_mcmc_4p_SSM_Linear.Rd
 955635c75b400f819a3f82f2e1e744ae *man/resultNest_mcmc_6p_SSM.Rd
 9e33faced97962765637f65e19eadd0e *man/resultNest_mcmc_newp.Rd
 d5909abfe4fd96c11d39782fb8d103fd *man/resultNest_newp.Rd
-6a338ee865fa716498611c267b364954 *man/searchR.Rd
+3eb1c58bdc2d0874c85fb5cf08818f80 *man/searchR.Rd
 3020db11db7cf4b33ac7f84121aa4025 *man/stages.Rd
 2e44aa5245709ac0097950fce34f12d8 *man/summary.Nests2.Rd
 9cdb708e197378cb71007449e1ca3b1e *man/switch.transition.Rd

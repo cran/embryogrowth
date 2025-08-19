@@ -10,8 +10,8 @@ searchR(
   fixed.parameters = c(rK = 1.208968),
   integral = integral.Gompertz,
   derivate = NULL,
-  hatchling.metric = c(Mean = 39.33, SD = 1.92),
-  M0 = 0.3470893,
+  hatchling.metric = NULL,
+  M0 = NULL,
   saveAtMaxiter = FALSE,
   fileName = "intermediate",
   weight = NULL,
@@ -33,7 +33,7 @@ searchR(
 
 \item{M0}{Measure of hatchling size or mass proxi at laying date}
 
-\item{saveAtMaxiter}{If True, each time number of interation reach maxiter, current data are saved in file with filename name}
+\item{saveAtMaxiter}{If TRUE, each time number of interation reach maxiter, current data are saved in file with filename name}
 
 \item{fileName}{The intermediate results are saved in file with fileName.Rdata name}
 

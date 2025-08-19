@@ -7,6 +7,22 @@
 #' @param control.legend.metabolicheating A list of options for legend.
 #' @param show.full.incubation Show the plot with full incubation?
 #' @param show.first.half.incubation Show the plot with first half incubation?
+#' @param col.absolute.difference.full The color for absolute difference of temperatures for full incubation.
+#' @param pch.absolute.difference.full The pch for absolute difference of temperatures for full incubation.
+#' @param col.absolute.difference.first The color for absolute difference of temperatures for first-half incubation.
+#' @param pch.absolute.difference.first The pch for absolute difference of temperatures for first-half incubation.
+#' @param show.se The standard error of the modelled heterogeneity.
+#' @param show.sd The standard deviation of the observed heterogeneity.
+#' @param probs A vector of two values to set the range of quantiles to define heterogeneity. Use 0 and 1 for min and max.
+#' @param n.iter Number of iteration for MCMC
+#' @param n.adapt Number of adaptation for MCMC
+#' @param thin Number of thin for MCMC
+#' @param adaptive Do adaptive MCMC should be used
+#' @param return.mcmc Should the mcmc object be returned?
+#' @param trace Show intermediate results.
+#' @param rules The rules for max and min for each parameters.
+#' @param fitted.parameters The set of fitted parameters with plausible values based on rules.
+#' @param fixed.parameters The values of parameters that will not be changed during optimisation.
 #' @param ... Parameters used for plot.
 #' @description Generate a model of heterogeneity of temperatures.\cr
 #' @examples 
@@ -40,21 +56,56 @@
 #' tz <- OlsonNames()[grepl("Asia/Istanbul", OlsonNames())]
 #' Laying.Time_f <- as.POSIXlt.character(Laying.Time[, 2], format = "%d/%m/%Y", tz=tz)
 #' names(Laying.Time_f) <- Laying.Time[, 1]
-#' nests <- FormatNests(data=nest, previous=NULL, col.Time="Time", LayingTime=Laying.Time_f)
-#' HeterogeneityNests(nests, ylim=c(0, 4))
+#' nests <- FormatNests(data=nest, previous=NULL, col.Time="Time", 
+#'                       LayingTime=Laying.Time_f, simplify=FALSE)
+#' HeterogeneityNests(nests, ylim=c(0, 30))
 #' }
 #' @export
 
 
 HeterogeneityNests <-
-  function(nests=stop("An object of class Nests2, NestsResult, or mcmcComposite."), 
-           control.legend.total=list(), 
-           control.legend.metabolicheating=list(), 
-           show.full.incubation = TRUE, 
-           show.first.half.incubation = TRUE, 
-           ...) {
+  function(nests=stop("An object of class Nests2, NestsResult, or mcmcComposite.")     , 
+           probs = c(0.025, 0.975)                                                     ,
+           control.legend.total=list()                                                 , 
+           control.legend.metabolicheating=list()                                      , 
+           show.full.incubation = TRUE                                                 , 
+           show.first.half.incubation = TRUE                                           , 
+           col.absolute.difference.full = rgb(blue=0.1, green=0.1, red=1, alpha=0.01)  ,
+           pch.absolute.difference.full = 19                                           , 
+           col.absolute.difference.first = rgb(blue=1, green=0.1, red=0.1, alpha=0.01) ,
+           pch.absolute.difference.first = 19                                          , 
+           show.se = TRUE                                                              , 
+           show.sd = TRUE                                                              , 
+           n.iter = 10000                                                              , 
+           n.adapt = 1000                                                              , 
+           thin = 5                                                                    , 
+           adaptive =TRUE                                                              , 
+           return.mcmc=FALSE                                                           , 
+           trace = FALSE                                                               , 
+           rules = rbind(data.frame(Name="min", Min=0, Max=2),
+                         data.frame(Name="max", Min=0, Max=20),
+                         data.frame(Name="S", Min=0, Max=10),
+                         data.frame(Name="P", Min=0, Max=50),
+                         data.frame(Name="asd", Min=0, Max=2),
+                         data.frame(Name="bsd", Min=0, Max=1))                          ,
+           fitted.parameters = c('min' = 1,
+                      'max' = 3.9438420631957714,
+                      'S' = 0.62127959812443434,
+                      'P' = 5.6986305615475654,
+                      'asd' = 0.013984929749918499,
+                      'bsd' = 1.1902517432762878)                                       ,
+           fixed.parameters = NULL                                                      ,
+           ...                                                                         ) {
     
     p3p <- tryCatch(list(...), error=function(e) list())
+    if (!is.null(p3p)) 
+      if (!is.null(p3p$xlim)) 
+        p3p$xlim[1] <- 2
+    
+    Min <- rules[, "Min"]; Max <- rules[, "Max"]; names(Max) <- names(Min) <- rules[, "Name"]
+    
+    Min <- Min[names(fitted.parameters)]
+    Max <- Max[names(fitted.parameters)]
     
     if (inherits(nests, "mcmcComposite")) {
       nests <- nests$parametersMCMC$control$temperatures
@@ -72,7 +123,7 @@ HeterogeneityNests <-
     modelH <- function(par, data, fixed.parameters=NULL) {
       par <- c(par, fixed.parameters)
       theoric <- par["min"]+(par["max"]-par["min"])*(1/(1+exp((1/par["S"])*(par["P"]-data[ ,"nb"]))))
-      if (any(abs(par["asd"])*theoric+abs(par["bsd"]) < 0)) return(1E9)
+      if (any(abs(par["asd"])*theoric+abs(par["bsd"]) <= 0)) return(1E9)
       return(sum(-dnorm(x=data[ ,"H"], mean=theoric, sd=abs(par["asd"])*theoric+abs(par["bsd"]), log = TRUE)))
     }
     
@@ -112,126 +163,125 @@ HeterogeneityNests <-
     BeginTime <- as.POSIXct(BeginTime)
     EndTime <- as.POSIXct(EndTime)
     
-    for (j in name_nests) {
-      Eret <- nests$Nests[[j]]$data
-      d <- nests$Nests[[j]]$LayingTime + Eret[, "Time"]*60
-      tempsmatrix[which(j == name_nests), match(d, dates)] <- Eret[, "Temperatures C"]
-    }
+    psdprop <- c('min' = 0.052968095149530374, 
+                 'max' = 0.25326307291516775, 
+                 'S' = 0.47408803190847471, 
+                 'P' = 0.58011009250310686, 
+                 'asd' = 0.033787381019768449, 
+                 'bsd' = 0.034968838762981208)[names(fitted.parameters)]
     
-    # mean_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) mean(x, na.rm=TRUE))
-    # sd_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) sd(x, na.rm=TRUE))
-    qt_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) quantile(x, probs=c(0.025, 0.5, 0.975), na.rm=TRUE))
-    qt_median_ma <- MovingWindow(qt_temp["50%", , drop=TRUE], window = 10, hole = "both")
-    qt_low_ma <- MovingWindow(qt_temp["2.5%", , drop=TRUE], window = 10, hole = "both")
-    qt_high_ma <- MovingWindow(qt_temp["97.5%", , drop=TRUE], window = 10, hole = "both")
-    
-    qt_median_ma <- qt_temp["50%", , drop=TRUE]
-    qt_low_ma <- qt_temp["2.5%", , drop=TRUE]
-    qt_high_ma <- qt_temp["97.5%", , drop=TRUE]
-    
-    
-    nb_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) length(x[!is.na(x)]))
-    
-    dta <- data.frame(nb=nb_temp, H=qt_high_ma-qt_low_ma)
-    dta <- dta[dta$nb > 1, ]
-    
-    mH <- optim(par=c('min' = 1.4111407511645899,
-                      'max' = 3.9438420631957714,
-                      'S' = 0.62127959812443434,
-                      'P' = 5.6986305615475654,
-                      'asd' = 0.13984929749918499,
-                      'bsd' = 1.1902517432762878),
-                fn=modelH, data=dta, hessian = TRUE,
-                fixed.parameters=NULL,
-                control = list(maxit=5000))
-    par <- mH$par
-    
-    # MCMC estimation of parameters
-    priors <- setPriors(
-      par = par,
-      se = SEfromHessian(mH$hessian),
-      density = "dunif",
-      rules = rules <- rbind(data.frame(Name="min", Min=0, Max=1),
-                             data.frame(Name="max", Min=0, Max=10),
-                             data.frame(Name="S", Min=0, Max=10),
-                             data.frame(Name="P", Min=0, Max=20),
-                             data.frame(Name="asd", Min=0, Max=2),
-                             data.frame(Name="bsd", Min=0, Max=1)),
-      silent = TRUE
-    )
-    
-    priors$SDProp <- c('min' = 0.0041631916553423369,
-                       'max' = 0.068167756161994636,
-                       'S' = 0.009489156869831249,
-                       'P' = 0.015037055049696076,
-                       'asd' = 0.0078597369537145526,
-                       'bsd' = 0.00023341615085828698)
-    
-    mcmc <- MHalgoGen(likelihood = modelH, parameters=priors, parameters_name = "par",
-                      n.adapt = 0, thin = 5, n.iter = 50000,
-                      data=dta, fixed.parameter=NULL,  trace = FALSE, adaptive = FALSE)
-    
-    se <- SEfromHessian(mH$hessian)
-    
-    x <- seq(from=2, to=max(nb_temp), by=0.1)
-    
-    outpar <- RandomFromHessianOrMCMC(
-      mcmc = mcmc,
-      chain = 1,
-      regularThin = TRUE,
-      MinMax = NULL,
-      fitted.parameters = NULL,
-      fixed.parameters = NULL,
-      method = "MCMC",
-      replicates = 10000,
-      probs = c(0.025, 0.5, 0.975),
-      fn = function(par) {y <- (par["min"]+(par["max"]-par["min"])*(1/(1+exp((1/par["S"])*(par["P"]-x)))));
-      return(rnorm(length(y), y,  abs(par["asd"]) *y + abs(par["bsd"]) ))},
-      silent = TRUE,
-      ParTofn = "par"
-    )
-    
-    outpar_se <- RandomFromHessianOrMCMC(
-      mcmc = mcmc,
-      chain = 1,
-      regularThin = TRUE,
-      MinMax = NULL,
-      fitted.parameters = NULL,
-      fixed.parameters = NULL,
-      method = "MCMC",
-      replicates = 10000,
-      probs = c(0.025, 0.5, 0.975),
-      fn = function(par) {y <- (par["min"]+(par["max"]-par["min"])*(1/(1+exp((1/par["S"])*(par["P"]-x)))));
-      return(y)},
-      silent = TRUE,
-      ParTofn = "par"
-    )
-    
-    mcmc_tot <- mcmc
-    
-    par(mar=c(4, 4, 1, 1))
-    
-    param.plot <- modifyList(modifyList(list(x=dta$nb, y=dta$H, xlim=c(2, max(dta$nb)), ylim=c(0, 8),
-                                             pch=19, xlab="Number of timeseries", ylab = expression("Heterogeneity in "*~degree*C*""),
-                                             bty="n", las=1, col=rgb(blue=0.1, green=0.1, red=1, alpha=0.01), xaxt="n"), 
-                                        p3p), list(type = "n"))
-    
-    do.call("plot", param.plot)
-    axis(1, at=2:max(nb_temp))
     
     if (show.full.incubation) {
       
-      points(x=dta$nb, y=dta$H, col=rgb(blue=0.1, green=0.1, red=1, alpha=0.01), pch=19)
+      for (j in name_nests) {
+        Eret <- nests$Nests[[j]]$data
+        d <- nests$Nests[[j]]$LayingTime + Eret[, "Time"]*60
+        tempsmatrix[which(j == name_nests), match(d, dates)] <- Eret[, "Temperatures C"]
+      }
+      
+        qt_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) quantile(x, probs=c(probs[1], 0.5, probs[2]), na.rm=TRUE))
+        
+        qt_median_ma <- qt_temp[2, , drop=TRUE]
+        qt_low_ma <- qt_temp[1, , drop=TRUE]
+        qt_high_ma <- qt_temp[3, , drop=TRUE]
+ 
+      nb_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) length(x[!is.na(x)]))
+      
+      dta <- data.frame(nb=nb_temp, H=qt_high_ma-qt_low_ma)
+      dta <- dta[dta$nb > 1, ]
+      # plot(dta$nb, dta$H)
+      
+      mH <- optim(par=fitted.parameters,
+                  fn=modelH, data=dta, hessian = TRUE,
+                  method = "L-BFGS-B", 
+                  lower=Min,
+                  upper=Max,
+                  fixed.parameters=fixed.parameters,
+                  control = list(maxit=5000, trace=0))
+      par <- mH$par
+      
+      if (trace) print(par)
+      
+      # MCMC estimation of parameters
+      priors <- setPriors(
+        par = par,
+        se = suppressWarnings(SEfromHessian(mH$hessian)),
+        density = "dunif",
+        rules = rules[rules$Name %in% names(fitted.parameters), ],
+        silent = TRUE
+      )
+      
+      priors$SDProp <- psdprop
+      
+      mcmc <- MHalgoGen(likelihood = modelH, parameters=priors, parameters_name = "par",
+                        n.adapt = n.adapt, thin = thin, n.iter = n.iter,
+                        data=dta, fixed.parameter=fixed.parameters,  trace = FALSE, adaptive = adaptive)
+      
+      if (adaptive) psdprop <- mcmc$parametersMCMC$SDProp.end
+      # se <- SEfromHessian(mH$hessian)
+      
+      maxx <- max(c(max(nb_temp), p3p$xlim[2]))
+      x <- seq(from=2, to=maxx, by=0.1)
+      
+      outpar <- RandomFromHessianOrMCMC(
+        mcmc = mcmc,
+        chain = 1,
+        regularThin = TRUE,
+        MinMax = NULL,
+        fitted.parameters = NULL,
+        fixed.parameters = NULL,
+        method = "MCMC",
+        replicates = floor(n.iter/thin),
+        probs = c(0.025, 0.5, 0.975),
+        fn = function(par) {y <- (par["min"]+(par["max"]-par["min"])*(1/(1+exp((1/par["S"])*(par["P"]-x)))));
+        return(rnorm(length(y), y,  abs(par["asd"]) *y + abs(par["bsd"]) ))},
+        silent = TRUE,
+        ParTofn = "par"
+      )
+      
+      outpar_se <- RandomFromHessianOrMCMC(
+        mcmc = mcmc,
+        chain = 1,
+        regularThin = TRUE,
+        MinMax = NULL,
+        fitted.parameters = NULL,
+        fixed.parameters = NULL,
+        method = "MCMC",
+        replicates = floor(n.iter/thin),
+        probs = c(0.025, 0.5, 0.975),
+        fn = function(par) {y <- (par["min"]+(par["max"]-par["min"])*(1/(1+exp((1/par["S"])*(par["P"]-x)))));
+        return(y)},
+        silent = TRUE,
+        ParTofn = "par"
+      )
+      
+      if (trace) print(as.parameters(mcmc))
+      
+      mcmc_tot <- mcmc
+      
+      par(mar=c(4, 4, 1, 1))
+      
+      param.plot <- modifyList(modifyList(list(x=dta$nb, y=dta$H, xlim=c(2, max(dta$nb)), ylim=c(0, 8),
+                                               pch=19, xlab="Number of overlapping timeseries", ylab = expression("Absolute heterogeneity in "*~degree*C*""),
+                                               bty="n", las=1, col=rgb(blue=0.1, green=0.1, red=1, alpha=0.01), xaxt="n"), 
+                                          p3p), list(type = "n"))
+      
+      do.call("plot", param.plot)
+      axis(1, at=2:maxx)
+      
+      points(x=dta$nb, y=dta$H, col=col.absolute.difference.full, pch=pch.absolute.difference.full)
       
       # lines(x, outpar$quantiles["50%", ])
-      polygon(x=c(x, rev(x)), y=c(outpar$quantiles["2.5%", ], rev(outpar$quantiles["97.5%", ])),
-              border = NA, col=rgb(red = 1, green = 0, blue = 0, alpha = 0.2))
-      polygon(x=c(x, rev(x)), y=c(outpar_se$quantiles["2.5%", ], rev(outpar_se$quantiles["97.5%", ])),
-              border = NA, col=rgb(red = 1, green = 0, blue = 0, alpha = 0.6))
+      if (show.se)
+        polygon(x=c(x, rev(x)), y=c(outpar$quantiles["2.5%", ], rev(outpar$quantiles["97.5%", ])),
+                border = NA, col=rgb(red = 1, green = 0, blue = 0, alpha = 0.2))
+      if (show.sd)
+        polygon(x=c(x, rev(x)), y=c(outpar_se$quantiles["2.5%", ], rev(outpar_se$quantiles["97.5%", ])),
+                border = NA, col=rgb(red = 1, green = 0, blue = 0, alpha = 0.6))
       
-      segments(x0=1, x1=max(nb_temp), y0=summary(mcmc)$quantiles["max", "50%"], y1=summary(mcmc)$quantiles["max", "50%"], col="red", lty=4, lwd=2)
-      segments(x0=1, x1=max(nb_temp), y0=summary(mcmc)$quantiles["max", "2.5%"], y1=summary(mcmc)$quantiles["max", "2.5%"], col="red", lty=3, lwd=2)
-      segments(x0=1, x1=max(nb_temp), y0=summary(mcmc)$quantiles["max", "97.5%"], y1=summary(mcmc)$quantiles["max", "97.5%"], col="red", lty=3, lwd=2)
+      segments(x0=1, x1=maxx, y0=summary(mcmc)$quantiles["max", "50%"], y1=summary(mcmc)$quantiles["max", "50%"], col="red", lty=4, lwd=2)
+      segments(x0=1, x1=maxx, y0=summary(mcmc)$quantiles["max", "2.5%"], y1=summary(mcmc)$quantiles["max", "2.5%"], col="red", lty=3, lwd=2)
+      segments(x0=1, x1=maxx, y0=summary(mcmc)$quantiles["max", "97.5%"], y1=summary(mcmc)$quantiles["max", "97.5%"], col="red", lty=3, lwd=2)
       cat("Taking into account all data in time series\n")
       cat("-------------------------------------------\n")
       cat(paste("The model converges to an heterogeneity of temperatures of",
@@ -240,10 +290,14 @@ HeterogeneityNests <-
                 specify_decimal(unname(summary(mcmc)$quantiles["max", "2.5%"]), decimals=2),
                 "and", specify_decimal(unname(summary(mcmc)$quantiles["max", "97.5%"]), decimals=2),
                 ") at the scale of the beach.\n"))
-      cat(paste("The maximum heterogeneity is",
+      cat(paste("The 95% maximum predicted heterogeneity is",
                 specify_decimal(unname(summary(mcmc)$quantiles["bsd", "50%"])+unname(summary(mcmc)$quantiles["asd", "50%"])*unname(summary(mcmc)$quantiles["max", "50%"]) * 1.96 + unname(summary(mcmc)$quantiles["max", "50%"]), decimals=2),
                 "\u00B0C.\n"))
       
+      pari <- as.parameters(mcmc, index="median")
+      
+    } else {
+      pari <- fitted.parameters
     }
     
     if (show.first.half.incubation) {
@@ -259,16 +313,11 @@ HeterogeneityNests <-
         tempsmatrix[which(j == name_nests), match(d, dates)] <- Eret[, "Temperatures C"]
       }
       
-      # mean_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) mean(x, na.rm=TRUE))
-      # sd_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) sd(x, na.rm=TRUE))
-      qt_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) quantile(x, probs=c(0.025, 0.5, 0.975), na.rm=TRUE))
-      qt_median_ma <- MovingWindow(qt_temp["50%", , drop=TRUE], window = 10, hole = "both")
-      qt_low_ma <- MovingWindow(qt_temp["2.5%", , drop=TRUE], window = 10, hole = "both")
-      qt_high_ma <- MovingWindow(qt_temp["97.5%", , drop=TRUE], window = 10, hole = "both")
-      
-      qt_median_ma <- qt_temp["50%", , drop=TRUE]
-      qt_low_ma <- qt_temp["2.5%", , drop=TRUE]
-      qt_high_ma <- qt_temp["97.5%", , drop=TRUE]
+      qt_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) quantile(x, probs=c(probs[1], 0.5, probs[2]), na.rm=TRUE))
+
+      qt_median_ma <- qt_temp[2, , drop=TRUE]
+      qt_low_ma <- qt_temp[1, , drop=TRUE]
+      qt_high_ma <- qt_temp[3, , drop=TRUE]
       
       
       nb_temp <- apply(tempsmatrix, MARGIN = 2, FUN = function(x) length(x[!is.na(x)]))
@@ -276,43 +325,42 @@ HeterogeneityNests <-
       dta <- data.frame(nb=nb_temp, H=qt_high_ma-qt_low_ma)
       dta <- dta[dta$nb > 1, ]
       
-      pari <- as.parameters(mcmc, index="median")
       
-      
-      mH <- optim(par=pari[c("min", "max", "asd", "bsd")],
+      mH <- optim(par=pari,
                   fn=modelH, data=dta, hessian = TRUE,
-                  fixed.parameters=pari[c("S", "P")],
+                  fixed.parameters=fixed.parameters,
+                  method = "L-BFGS-B", 
+                  lower=Min,
+                  upper=Max,
                   control = list(maxit=5000))
       par <- mH$par
+      
+      if (trace) print(par)
       
       # MCMC estimation of parameters
       priors <- setPriors(
         par = par,
-        se = SEfromHessian(mH$hessian),
+        se = suppressWarnings(SEfromHessian(mH$hessian)),
         density = "dunif",
-        rules = rules <- rbind(data.frame(Name="min", Min=0, Max=1),
-                               data.frame(Name="max", Min=0, Max=10),
-                               data.frame(Name="S", Min=0, Max=10),
-                               data.frame(Name="P", Min=0, Max=20),
-                               data.frame(Name="asd", Min=0, Max=2),
-                               data.frame(Name="bsd", Min=0, Max=1)),
+        rules = rules[rules$Name %in% names(fitted.parameters), ],
         silent = TRUE
       )
       
       
       
-      priors$SDProp <- c('min' = 0.0041631916553423369,
-                         'max' = 0.068167756161994636,
-                         'asd' = 0.0078597369537145526,
-                         'bsd' = 0.00023341615085828698)
+      priors$SDProp <- psdprop
+      
       mcmc <- MHalgoGen(likelihood = modelH, parameters=priors, parameters_name = "par",
-                        n.adapt = 0, thin = 5, n.iter = 50000,
-                        fixed.parameters=pari[c("S", "P")],
-                        data=dta, trace = FALSE, adaptive = FALSE)
+                        n.adapt = n.adapt, thin = thin, n.iter = n.iter,
+                        fixed.parameters=fixed.parameters,
+                        data=dta, trace = FALSE, adaptive = adaptive)
       
-      se <- SEfromHessian(mH$hessian)
+      # se <- SEfromHessian(mH$hessian)
       
-      x <- seq(from=2, to=max(nb_temp), by=0.1)
+      if (trace) print(as.parameters(mcmc))
+      
+      maxx <- max(c(max(nb_temp), p3p$xlim[2]))
+      x <- seq(from=2, to=maxx, by=0.1)
       
       outpar <- RandomFromHessianOrMCMC(
         mcmc = mcmc,
@@ -320,9 +368,9 @@ HeterogeneityNests <-
         regularThin = TRUE,
         MinMax = NULL,
         fitted.parameters = NULL,
-        fixed.parameters = pari[c("S", "P")],
+        fixed.parameters = fixed.parameters,
         method = "MCMC",
-        replicates = 10000,
+        replicates = floor(n.iter/thin),
         probs = c(0.025, 0.5, 0.975),
         fn = function(par) {y <- (par["min"]+(par["max"]-par["min"])*(1/(1+exp((1/par["S"])*(par["P"]-x)))));
         return(rnorm(length(y), y, abs(par["asd"]) * y + abs(par["bsd"])))},
@@ -336,9 +384,9 @@ HeterogeneityNests <-
         regularThin = TRUE,
         MinMax = NULL,
         fitted.parameters = NULL,
-        fixed.parameters = pari[c("S", "P")],
+        fixed.parameters = fixed.parameters,
         method = "MCMC",
-        replicates = 10000,
+        replicates = floor(n.iter/thin),
         probs = c(0.025, 0.5, 0.975),
         fn = function(par) {y <- (par["min"]+(par["max"]-par["min"])*(1/(1+exp((1/par["S"])*(par["P"]-x)))));
         return(y)},
@@ -346,21 +394,35 @@ HeterogeneityNests <-
         ParTofn = "par"
       )
       
+      if (!show.full.incubation) {
+        par(mar=c(4, 4, 1, 1))
+        
+        param.plot <- modifyList(modifyList(list(x=dta$nb, y=dta$H, xlim=c(2, max(dta$nb)), ylim=c(0, 8),
+                                                 pch=19, xlab="Number of overlapping timeseries", ylab = expression("Absolute heterogeneity in "*~degree*C*""),
+                                                 bty="n", las=1, col=rgb(blue=0.1, green=0.1, red=1, alpha=0.01), xaxt="n"), 
+                                            p3p), list(type = "n"))
+        
+        do.call("plot", param.plot)
+        axis(1, at=2:maxx)
+        
+      }
       
-      points(x=dta$nb, y=dta$H, pch=19,
-             col=rgb(blue=1, green=0.1, red=0.1, alpha=0.01))
+      points(x=dta$nb, y=dta$H, 
+             col=col.absolute.difference.first, pch=pch.absolute.difference.first)
       
-      polygon(x=c(x, rev(x)), y=c(outpar$quantiles["2.5%", ], rev(outpar$quantiles["97.5%", ])),
-              border = NA, col=rgb(red = 0, green = 0, blue = 1, alpha = 0.2))
-      polygon(x=c(x, rev(x)), y=c(outpar_se$quantiles["2.5%", ], rev(outpar_se$quantiles["97.5%", ])),
-              border = NA, col=rgb(red = 0, green = 0, blue = 1, alpha = 0.6))
+      if (show.sd)
+        polygon(x=c(x, rev(x)), y=c(outpar$quantiles["2.5%", ], rev(outpar$quantiles["97.5%", ])),
+                border = NA, col=rgb(red = 0, green = 0, blue = 1, alpha = 0.2))
+      if (show.se)
+        polygon(x=c(x, rev(x)), y=c(outpar_se$quantiles["2.5%", ], rev(outpar_se$quantiles["97.5%", ])),
+                border = NA, col=rgb(red = 0, green = 0, blue = 1, alpha = 0.6))
       
       pari <- as.parameters(mcmc, index="median")
       
-      segments(x0=2, x1=max(nb_temp), y0=unname(summary(mcmc)$quantiles["max", "50%"]), y1=unname(summary(mcmc)$quantiles["max", "50%"]), col="blue", lty=4, lwd=2)
+      segments(x0=2, x1=maxx, y0=unname(summary(mcmc)$quantiles["max", "50%"]), y1=unname(summary(mcmc)$quantiles["max", "50%"]), col="blue", lty=4, lwd=2)
       
-      segments(x0=2, x1=max(nb_temp), y0=summary(mcmc)$quantiles["max", "2.5%"], y1=summary(mcmc)$quantiles["max", "2.5%"], col="blue", lty=3, lwd=2)
-      segments(x0=2, x1=max(nb_temp), y0=summary(mcmc)$quantiles["max", "97.5%"], y1=summary(mcmc)$quantiles["max", "97.5%"], col="blue", lty=3, lwd=2)
+      segments(x0=2, x1=maxx, y0=summary(mcmc)$quantiles["max", "2.5%"], y1=summary(mcmc)$quantiles["max", "2.5%"], col="blue", lty=3, lwd=2)
+      segments(x0=2, x1=maxx, y0=summary(mcmc)$quantiles["max", "97.5%"], y1=summary(mcmc)$quantiles["max", "97.5%"], col="blue", lty=3, lwd=2)
       
       cat("Taking into account only first half time series\n")
       cat("-----------------------------------------------\n")
@@ -370,15 +432,36 @@ HeterogeneityNests <-
                 specify_decimal(unname(summary(mcmc)$quantiles["max", "2.5%"]), decimals=2),
                 "and", specify_decimal(unname(summary(mcmc)$quantiles["max", "97.5%"]), decimals=2),
                 ") at the scale of the beach.\n"))
-      cat(paste("The maximum heterogeneity is",
+      cat(paste("The 95% maximum predicted heterogeneity is",
                 specify_decimal(unname(summary(mcmc)$quantiles["bsd", "50%"])+unname(summary(mcmc)$quantiles["asd", "50%"])*unname(summary(mcmc)$quantiles["max", "50%"]) * 1.96 + unname(summary(mcmc)$quantiles["max", "50%"]), decimals=2),
                 "\u00B0C.\n"))
     }
     #
-    control.legend.total <- modifyList(list(x="bottomright", legend = c("Observations", "95% SD", "95% Bayesian CI model", "Heterogeneity of the beach"),
-                                            col=c("lightgrey", "grey", "black", "black"), 
-                                            pch=c(19, 15, NA, NA), lty=c(NA, NA, 1, 3), lwd=c(NA, NA, 3, 1)), 
-                                       control.legend.total)
+    if (show.se & show.sd) {
+      control.legend.total <- modifyList(list(x="bottomright", legend = c("Observations", "95% SD", "95% Bayesian CI model", "Heterogeneity of the beach"),
+                                              col=c("lightgrey", "grey", "black", "black"), 
+                                              pch=c(pch.absolute.difference.first, 15, NA, NA), lty=c(NA, NA, 1, 3), lwd=c(NA, NA, 3, 1)), 
+                                         control.legend.total)
+    } else {
+      if (show.se) {
+        control.legend.total <- modifyList(list(x="bottomright", legend = c("Observations", "95% Bayesian CI model", "Heterogeneity of the beach"),
+                                                col=c("lightgrey", "black", "black"), 
+                                                pch=c(pch.absolute.difference.first, NA, NA), lty=c(NA, 1, 3), lwd=c(NA, 3, 1)), 
+                                           control.legend.total)
+      } else {
+        if (show.sd) {
+          control.legend.total <- modifyList(list(x="bottomright", legend = c("Observations", "95% SD", "Heterogeneity of the beach"),
+                                                  col=c("lightgrey", "grey", "black"), 
+                                                  pch=c(pch.absolute.difference.first, 15, NA), lty=c(NA, NA, 3), lwd=c(NA, NA, 1)), 
+                                             control.legend.total)
+        } else {
+          control.legend.total <- modifyList(list(x="bottomright", legend = c("Observations", "Heterogeneity of the beach"),
+                                                  col=c("lightgrey", "black"), 
+                                                  pch=c(pch.absolute.difference.first, NA), lty=c(NA, 3), lwd=c(NA, 1)), 
+                                             control.legend.total)
+        }
+      }
+    }
     do.call("legend", control.legend.total)
     
     control.legend.metabolicheating <- modifyList(list(x="topleft", legend = c("With Metabolic heating", "Without metabolic heating"), 
@@ -387,13 +470,39 @@ HeterogeneityNests <-
     
     do.call("legend", control.legend.metabolicheating)
     
-    return(invisible(c(lower.max.half=unname(summary(mcmc)$quantiles["max", "2.5%"]), 
-                       median.max.half=unname(summary(mcmc)$quantiles["max", "50%"]), 
-                       upper.max.half=unname(summary(mcmc)$quantiles["max", "97.5%"]), 
-                       lower.max=unname(summary(mcmc_tot)$quantiles["max", "2.5%"]), 
-                       median.max=unname(summary(mcmc_tot)$quantiles["max", "50%"]), 
-                       upper.max=unname(summary(mcmc_tot)$quantiles["max", "97.5%"])
-    )
-    )
-    )
+    out <- NULL
+    if (show.first.half.incubation & show.full.incubation)
+      out <- c(lower.max.half=unname(summary(mcmc)$quantiles["max", "2.5%"]), 
+               median.max.half=unname(summary(mcmc)$quantiles["max", "50%"]), 
+               upper.max.half=unname(summary(mcmc)$quantiles["max", "97.5%"]), 
+               lower.max=unname(summary(mcmc_tot)$quantiles["max", "2.5%"]), 
+               median.max=unname(summary(mcmc_tot)$quantiles["max", "50%"]), 
+               upper.max=unname(summary(mcmc_tot)$quantiles["max", "97.5%"]))
+    
+    if (show.first.half.incubation & !show.full.incubation)
+      out <- c(lower.max.half=unname(summary(mcmc)$quantiles["max", "2.5%"]), 
+               median.max.half=unname(summary(mcmc)$quantiles["max", "50%"]), 
+               upper.max.half=unname(summary(mcmc)$quantiles["max", "97.5%"]))
+    
+    if (!show.first.half.incubation & show.full.incubation)
+      out <- c(lower.max=unname(summary(mcmc_tot)$quantiles["max", "2.5%"]), 
+               median.max=unname(summary(mcmc_tot)$quantiles["max", "50%"]), 
+               upper.max=unname(summary(mcmc_tot)$quantiles["max", "97.5%"]))
+    
+    if (return.mcmc) {
+      if (show.first.half.incubation & show.full.incubation)
+        out <- list(summary=out, 
+                    mcmc=mcmc, 
+                    mcmc_tot=mcmc_tot)
+      if (show.first.half.incubation & !show.full.incubation)
+        out <- list(summary=out, 
+                    mcmc=mcmc)
+      if (!show.first.half.incubation & show.full.incubation)
+        out <- list(summary=out, 
+                    mcmc_tot=mcmc_tot)
+    } else {
+      out <- list(summary=out)
+    }
+    
+    return(invisible(out))
   }

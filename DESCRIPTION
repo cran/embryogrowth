@@ -1,15 +1,15 @@
 Package: embryogrowth
 Type: Package
 Title: Tools to Analyze the Thermal Reaction Norm of Embryo Growth
-Version: 10.3
-Date: 2025-08-19
+Version: 10.4
+Date: 2025-09-10
 Authors@R: person(given = "Marc",
                     family = "Girondot",
                     role = c("aut", "cre"),
                     email = "marc.girondot@gmail.com", 
                     comment = c(ORCID = "0000-0001-6645-8530"))
 Description: Tools to analyze the embryo growth and the sexualisation thermal reaction norms. See <doi:10.7717/peerj.8451> for tsd functions; see <doi:10.1016/j.jtherbio.2014.08.005> for thermal reaction norm of embryo growth. 
-Depends: deSolve, optimx, numDeriv, ggplot2, HelpersMG (>= 6.5),R (>=
+Depends: deSolve, optimx, numDeriv, ggplot2, HelpersMG (>= 6.6),R (>=
         4.1)
 Suggests: entropy, shiny, coda, polynom, car, gam, pbapply, cranlogs,
         parallel, mapdata
@@ -17,13 +17,13 @@ License: GPL-2
 LazyData: yes
 LazyLoad: yes
 Encoding: UTF-8
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 NeedsCompilation: no
-Packaged: 2025-08-19 13:02:43 UTC; marcgirondot
+Packaged: 2025-09-10 16:49:49 UTC; marcgirondot
 Imports: Rdpack
 RdMacros: Rdpack
 Author: Marc Girondot [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-6645-8530>)
 Maintainer: Marc Girondot <marc.girondot@gmail.com>
 Repository: CRAN
-Date/Publication: 2025-08-19 16:20:08 UTC
+Date/Publication: 2025-09-10 23:50:08 UTC

@@ -17,8 +17,8 @@ Fit a parametric function that describes dependency of embryo growth to temperat
 \tabular{ll}{
 Package: \tab embryogrowth\cr
 Type: \tab Package\cr
-Version: \tab 10.3 build 2121\cr
-Date: \tab 2025-08-19\cr
+Version: \tab 10.4 build 2132\cr
+Date: \tab 2025-09-10\cr
 License: \tab GPL (>= 2)\cr
 LazyLoad: \tab yes\cr
 }

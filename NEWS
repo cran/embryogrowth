@@ -1,8 +1,10 @@
 THIS IS THE CHANGELOG OF THE "embryogrowth" PACKAGE
 
-            CHANGES IN VERSION 10.3 (2025-08-19)
+            CHANGES IN VERSION 10.4 (2025-09-10)
 
 * New CRAN version - 10.3 (2025-08-08)
+* Begin, End of TSP and End of incubation are better managed in info.nests() - 10.3.1 (2025-08-21)
+* Solve a rare case with a problem in info.nests() - 10.3.2 (2025-08-21)
 
             CHANGES IN VERSION 10.2.x (2025-08-07)
 

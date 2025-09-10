@@ -89,11 +89,11 @@ HeterogeneityNests <-
                          data.frame(Name="asd", Min=0, Max=2),
                          data.frame(Name="bsd", Min=0, Max=1))                          ,
            fitted.parameters = c('min' = 1,
-                      'max' = 3.9438420631957714,
-                      'S' = 0.62127959812443434,
-                      'P' = 5.6986305615475654,
-                      'asd' = 0.013984929749918499,
-                      'bsd' = 1.1902517432762878)                                       ,
+                      'max' = 3.95,
+                      'S' = 0.62,
+                      'P' = 5.70,
+                      'asd' = 0.014,
+                      'bsd' = 1.19)                                       ,
            fixed.parameters = NULL                                                      ,
            ...                                                                         ) {
     

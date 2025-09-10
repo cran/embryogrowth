@@ -40,6 +40,7 @@
 #' @param tsd.mcmc A object from tsd_MHmcmc() .
 #' @param tsd.CI How to estimate CI for sex ratio thermal reaction norm; Can be NULL, "SE", "MCMC", or "Hessian".
 #' @param zero Value to replace 0 or 1.
+#' @param precision The precision to delimitate TSP or end of incubation
 #' @param verbose If TRUE, show more information.
 #' @description This function calculates many statistics about nests.\cr
 #' The embryo.stages is a named vector with relative size as compared to final size at the beginning of the stage. Names are the stages.\cr
@@ -280,6 +281,7 @@ info.nests <- function(x=NULL                                                  ,
                        tsd.CI=NULL                                             , 
                        tsd.mcmc=NULL                                           , 
                        zero = 1E-9                                             , 
+                       precision = 1E-4                                        ,
                        verbose = FALSE                                         ) {
   
   # parameters=NULL; temperatures=NULL; fixed.parameters=NULL
@@ -895,6 +897,7 @@ info.nests <- function(x=NULL                                                  ,
                                              df[i, "R"] <- a_inst
                                              df[i+1, "SCL"] <- ypre
                                              if (ypre > meanSCL) {
+                                               df <- df[!is.na(df[, "SCL"]), ]
                                                break
                                              }
                                            }
@@ -917,6 +920,7 @@ info.nests <- function(x=NULL                                                  ,
                                              df[i, "R"] <- a_inst
                                              df[i+1, "SCL"] <- ypre
                                              if (ypre>meanSCL) {
+                                               df <- df[!is.na(df[, "SCL"]), ]
                                                break
                                              }
                                            }
@@ -959,24 +963,25 @@ info.nests <- function(x=NULL                                                  ,
                                              embryo.stages[as.character(TSP.borders[2]+1)] <- xxbt
                                            }
                                            # Je ne comprends pas le mean ici - 2021-05-12
-                                           size.begin.TSP <- mean(embryo.stages[as.character(TSP.borders[1])])
+                                           # pas de sens - 21/8/2025. Je le laisse au cas où
+                                           size.begin.tsp <- mean(embryo.stages[as.character(TSP.borders[1])])
                                            if (TSP.begin != 0) {
-                                             size.begin.TSP <- size.begin.TSP+(embryo.stages[as.character(TSP.borders[1]+1)]-size.begin.TSP)*TSP.begin
+                                             size.begin.tsp <- size.begin.tsp+(embryo.stages[as.character(TSP.borders[1]+1)]-size.begin.tsp)*TSP.begin
                                            }
                                            
-                                           size.end.TSP <- mean(embryo.stages[as.character(TSP.borders[2])])
+                                           size.end.tsp <- mean(embryo.stages[as.character(TSP.borders[2])])
                                            if (TSP.end != 0) {
-                                             size.end.TSP <- size.end.TSP+(embryo.stages[as.character(TSP.borders[2]+1)]-size.end.TSP)*TSP.end
+                                             size.end.tsp <- size.end.tsp+(embryo.stages[as.character(TSP.borders[2]+1)]-size.end.tsp)*TSP.end
                                            }
                                            
-                                           size.begin.TSP_ec <- size.begin.TSP*size.final
-                                           size.end.TSP_ec <- size.end.TSP*size.final
+                                           size.begin.tsp_ec <- size.begin.tsp*size.final
+                                           size.end.tsp_ec <- size.end.tsp*size.final
                                            
                                          } else {
-                                           size.end.TSP <- NA
-                                           size.begin.TSP <- NA
-                                           size.begin.TSP_ec <- NA
-                                           size.end.TSP_ec <- NA
+                                           size.end.tsp <- NA
+                                           size.begin.tsp <- NA
+                                           size.begin.tsp_ec <- NA
+                                           size.end.tsp_ec <- NA
                                          }
                                          
                                          if (out == "likelihood") {
@@ -994,319 +999,129 @@ info.nests <- function(x=NULL                                                  ,
                                            return(list(likelihood=likelihood))
                                          }
                                          
-                                         df_ec <- df
-                                         
-                                         
-                                         
+                                         # df_ec <- df
+ 
                                          ##### Estimate limit begin TSP #####
                                          
-                                         if ((size.final < size.begin.TSP_ec) | is.na(size.begin.TSP_ec) | (max(df_ec[,"SCL"], na.rm = TRUE) < size.begin.TSP_ec)) {
-                                           time.begin.TSP <- NA
+                                         if (((size.final < size.begin.tsp_ec) | is.na(size.begin.tsp_ec) | (max(df[,"SCL"], na.rm = TRUE) < size.begin.tsp_ec)) | (size.begin.tsp_ec < df[1,"SCL"])) {
+                                           time.begin.tsp <- NA
                                            indice.begin.tsp <- NA
                                          } else {
                                            
+                                           indice.begin.tsp <- which(df[,"SCL"]>(size.begin.tsp_ec))[1]-1
                                            
-                                           
-                                           if (size.begin.TSP_ec < df_ec[1,"SCL"]) {
-                                             size.begin.TSP_ec <- df_ec[1,"SCL"]+(df_ec[2,"SCL"] - df_ec[1,"SCL"])/10
-                                           }
-                                           indice.begin.tsp <- which(df_ec[,"SCL"]>(size.begin.TSP_ec))[1]-1
-                                           
-                                           
-                                           
-                                           df_ec <- rbind(df_ec[1:indice.begin.tsp, ], 
-                                                          data.frame(Time=c(df_ec[indice.begin.tsp,"Time"]+df_ec[indice.begin.tsp,"DeltaT"]/3, 
-                                                                            df_ec[indice.begin.tsp,"Time"]+df_ec[indice.begin.tsp,"DeltaT"]*2/3), 
-                                                                     TempC=c(df_ec[indice.begin.tsp,"TempC"], 
-                                                                             df_ec[indice.begin.tsp,"TempC"]), 
-                                                                     TempK=c(df_ec[indice.begin.tsp,"TempK"], 
-                                                                             df_ec[indice.begin.tsp,"TempK"]), 
-                                                                     R=c(NA, NA), 
-                                                                     SCL=c(NA, NA), 
-                                                                     IndiceK=c(0, 0), 
-                                                                     DeltaT=c(NA, NA)), 
-                                                          df_ec[(indice.begin.tsp+1):nrow(df_ec), ])
-                                           
-                                           # df_ec[, 'DeltaT'] <- c(diff(df_ec[, "Time"]), 0)
-                                           
-                                           df_ec[indice.begin.tsp, "DeltaT"] <- df_ec[indice.begin.tsp+1,"Time"]-df_ec[indice.begin.tsp,"Time"]
-                                           df_ec[indice.begin.tsp+1, "DeltaT"] <- df_ec[indice.begin.tsp+2,"Time"]-df_ec[indice.begin.tsp+1,"Time"]
-                                           df_ec[indice.begin.tsp+2, "DeltaT"] <- df_ec[indice.begin.tsp+3,"Time"]-df_ec[indice.begin.tsp+2,"Time"]
-                                           
-                                           # dt <- df_ec[, "DeltaT"]
-                                           # TK <- df_ec[, "TempK"]
-                                           
-                                           # CTE <- cumsum(dt*TK)/cumsum(dt)
-                                           CTE_inst <- df_ec[indice.begin.tsp, "TempK"]
-                                           
-                                           timesunique <- c(df_ec[indice.begin.tsp, "Time"], df_ec[indice.begin.tsp+1, "Time"])
-                                           if (!logicTransition) {
-                                             transition <- 1
-                                           } else {
-                                             transition <- 1/(1+exp(transition_S*(df_ec[indice.begin.tsp, "SCL"] - transition_P)))
-                                           }
-                                           # rT <- SSM(CTE[indice.begin.tsp], setpar)
-                                           rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                           
-                                           # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                           a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                           param <- c(alpha=unname(a_inst), K=Kval)
-                                           if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.begin.tsp, "SCL"], parms=param)[1, "metric"]
-                                           } else {
-                                             out1 <- lsoda(df_ec[indice.begin.tsp, "SCL"], timesunique, derivate, param)
-                                             ypre <- as.numeric(tail(out1[,2], n=1))
-                                           }
-                                           df_ec[indice.begin.tsp+1, "R"] <- a_inst
-                                           df_ec[indice.begin.tsp+1, "SCL"] <- ypre
-                                           
-                                           timesunique <- c(df_ec[indice.begin.tsp+1, "Time"], df_ec[indice.begin.tsp+2, "Time"])
-                                           if (!logicTransition) {
-                                             transition <- 1
-                                           } else {
-                                             transition <- 1/(1+exp(transition_S*(ypre - transition_P)))
+                                           while(all(abs(df[,"SCL"] - size.begin.tsp_ec) > precision)) { 
+                                             
+                                             indice.begin.tsp <- which(df[,"SCL"]>(size.begin.tsp_ec))[1]-1
+                                             
+                                             df <- rbind(df[1:indice.begin.tsp, ], 
+                                                         data.frame(Time=df[indice.begin.tsp,"Time"]+df[indice.begin.tsp,"DeltaT"]/2, 
+                                                                    TempC=df[indice.begin.tsp,"TempC"], 
+                                                                    TempK=df[indice.begin.tsp,"TempK"], 
+                                                                    R=NA, 
+                                                                    SCL=NA, 
+                                                                    IndiceK=df[indice.begin.tsp,"IndiceK"], 
+                                                                    DeltaT=df[indice.begin.tsp,"DeltaT"]/2), 
+                                                         df[(indice.begin.tsp+1):nrow(df), ])
+                                             df[indice.begin.tsp, "DeltaT"] <- df[indice.begin.tsp, "DeltaT"] / 2
+                                             
+                                             
+                                             CTE_inst <- df[indice.begin.tsp, "TempK"]
+                                             rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
+                                             if (!logicTransition) {
+                                               transition <- 1
+                                             } else {
+                                               transition <- 1/(1+exp(transition_S*(df[indice.begin.tsp, "SCL"] - transition_P)))
+                                             }
+                                             
+                                             a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
+                                             param <- c(alpha=unname(a_inst), K=Kval)
+                                             timesunique <- c(df[indice.begin.tsp, "Time"], df[indice.begin.tsp+1, "Time"])
+                                             if (!is.null(integral)) {
+                                               ypre <- integral(t=timesunique[2]-timesunique[1], size=df[indice.begin.tsp, "SCL"], parms=param)[1, "metric"]
+                                             } else {
+                                               out1 <- lsoda(df[indice.begin.tsp, "SCL"], timesunique, derivate, param)
+                                               ypre <- as.numeric(tail(out1[,2], n=1))
+                                             }
+                                             df[indice.begin.tsp+1, "R"] <- a_inst
+                                             df[indice.begin.tsp+1, "SCL"] <- ypre
                                            }
                                            
-                                           CTE_inst <- df_ec[indice.begin.tsp+1, "TempK"]
-                                           # rT <- SSM(CTE[indice.begin.tsp+1], setpar)
-                                           rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                           # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                           a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                           param <- c(alpha=unname(a_inst), K=Kval)
-                                           if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=ypre, 
-                                                              parms=param)[1, "metric"]
-                                           } else {
-                                             out1 <- lsoda(ypre, timesunique, derivate, param)
-                                             ypre <- as.numeric(tail(out1[,2], n=1))
-                                           }
-                                           df_ec[indice.begin.tsp+2, "R"] <- a_inst
-                                           df_ec[indice.begin.tsp+2, "SCL"] <- ypre
-                                           
-                                           # J'ai encadré le début de la TSP
-                                           
-                                           t <- df_ec[indice.begin.tsp:(indice.begin.tsp+3), "Time"]
-                                           SCL <- df_ec[indice.begin.tsp:(indice.begin.tsp+3), "SCL"]
-                                           
-                                           
-                                           l <- lm(t ~ poly(SCL, degree = 2))
-                                           time.begin.tsp <- predict(l, newdata = data.frame(SCL=size.begin.TSP_ec))
-                                           time.begin.tsp <- round(time.begin.tsp, 2)
-                                           if (time.begin.tsp <= 0) {
-                                             time.begin.tsp <- t[1]+zero
-                                           }
-                                           
-                                           indice.begin.tsp <- which(df_ec[,"Time"]>(time.begin.tsp))[1]-1
-                                           
-                                           df_ec <- rbind(df_ec[1:indice.begin.tsp, ], 
-                                                          data.frame(Time=time.begin.tsp, 
-                                                                     TempC=df_ec[indice.begin.tsp,"TempC"], 
-                                                                     TempK=df_ec[indice.begin.tsp,"TempK"], 
-                                                                     R=NA, 
-                                                                     SCL=NA, 
-                                                                     IndiceK=0, 
-                                                                     DeltaT=NA), 
-                                                          df_ec[(indice.begin.tsp+1):nrow(df_ec), ])
-                                           
-                                           # df_ec[, "DeltaT"] <- c(diff(df_ec[, "Time"]), 0)
-                                           
-                                           df_ec[indice.begin.tsp, "DeltaT"] <- df_ec[indice.begin.tsp+1, "Time"]-df_ec[indice.begin.tsp, "Time"]
-                                           df_ec[indice.begin.tsp+1, "DeltaT"] <- df_ec[indice.begin.tsp+2, "Time"]-df_ec[indice.begin.tsp+1, "Time"]
-                                           
-                                           # dt <- df_ec[, "DeltaT"]
-                                           # TK <- df_ec[, "TempK"]
-                                           # CTE <- cumsum(dt*TK)/cumsum(dt)
-                                           
-                                           
-                                           timesunique <- c(df_ec[indice.begin.tsp, "Time"], df_ec[indice.begin.tsp+1, "Time"])
-                                           if (!logicTransition) {
-                                             transition <- 1
-                                           } else {
-                                             transition <- 1/(1+exp(transition_S*(df_ec[indice.begin.tsp, "SCL"] - transition_P)))
-                                           }
-                                           # rT <- SSM(CTE[indice.begin.tsp], setpar)
-                                           CTE_inst <- df_ec[indice.begin.tsp, "TempK"]
-                                           rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                           # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                           a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                           param <- c(alpha=unname(a_inst), K=Kval)
-                                           if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.begin.tsp, "SCL"], parms=param)[1, "metric"]
-                                           } else {
-                                             out1 <- lsoda(df_ec[indice.begin.tsp, "SCL"], timesunique, derivate, param)
-                                             ypre <- as.numeric(tail(out1[,2], n=1))
-                                           }
-                                           df_ec[indice.begin.tsp+1, "R"] <- a_inst
-                                           df_ec[indice.begin.tsp+1, "SCL"] <- ypre
-                                           
-                                           indice.begin.tsp <- indice.begin.tsp+1
-                                           
-                                           rownames(df_ec)[indice.begin.tsp] <- "Begin TSP"
-                                           time.begin.TSP <- df_ec[indice.begin.tsp,"Time"]
+                                           indice.begin.tsp <- which(df[,"SCL"]>(size.begin.tsp_ec))[1]-1
+                                           time.begin.tsp <- df[indice.begin.tsp,"Time"]
+                                           rownames(df)[indice.begin.tsp] <- "Begin TSP"
                                          }
-                                         
+                                       
                                          
                                          ###### Estimate limit end TSP ####
                                          
-                                         if ((size.final < size.end.TSP_ec) | is.na(size.end.TSP_ec) | (max(df_ec[,"SCL"], na.rm = TRUE) < size.end.TSP_ec)) {
-                                           time.end.TSP <- NA
+                                         if ((size.final < size.end.tsp_ec) | is.na(size.end.tsp_ec) | (max(df[,"SCL"], na.rm = TRUE) < size.end.tsp_ec) | (size.end.tsp_ec < df[1,"SCL"])) {
+                                           time.end.tsp <- NA
                                            indice.end.tsp <- NA
                                          } else {
                                            
-                                           if (size.end.TSP_ec < df_ec[1,"SCL"]) {
-                                             size.end.TSP_ec <- df_ec[1,"SCL"]+(df_ec[2,"SCL"] - df_ec[1,"SCL"])/10
+                                           if (FALSE) {
+                                             # C'est quoi ça ??? 21/8/2025
+                                             # Pourquoi il y aurait des NA
+                                             ind_nonNA <- max(which(!is.na(df[, "SCL"])))
+                                             if (size.end.tsp_ec >= df[ind_nonNA,"SCL"]) {
+                                               size.end.tsp_ec <- df[ind_nonNA-1,"SCL"] + (df[ind_nonNA,"SCL"]-df[ind_nonNA-1,"SCL"])/10
+                                             }
+                                             
+                                             # Normalement ça n'est plus possible
+                                             # if (size.end.tsp_ec <= df[indice.begin.tsp, "SCL"]) {
+                                             #   size.end.tsp_ec <- df[indice.begin.tsp, "SCL"]+(df[indice.begin.tsp+1, "SCL"]-df[indice.begin.tsp, "SCL"])/10
+                                             # }
                                            }
                                            
+                                           indice.end.tsp <- which(df[,"SCL"]>(size.end.tsp_ec))[1]-1
                                            
-                                           ind_nonNA <- max(which(!is.na(df_ec[, "SCL"])))
-                                           if (size.end.TSP_ec >= df_ec[ind_nonNA,"SCL"]) {
-                                             size.end.TSP_ec <- df_ec[ind_nonNA-1,"SCL"] + (df_ec[ind_nonNA,"SCL"]-df_ec[ind_nonNA-1,"SCL"])/10
+                                           while(all(abs(df[,"SCL"]-(size.end.tsp_ec)) > precision)) { 
+                                             
+                                             indice.end.tsp <- which(df[,"SCL"]>(size.end.tsp_ec))[1]-1
+                                             
+                                             # C'est quoi ? 21/08/2025
+                                             # Ca veut dire que la taille maximale est plus petite que la taille end TSP 
+                                             # On ne peut rien faire
+                                             # Normalement c'est exclut avec (size.final < size.end.tsp_ec)
+                                             # if (is.na(indice.end.tsp)) indice.end.tsp <- nrow(df)
+                                             
+                                             df <- rbind(df[1:indice.end.tsp, ], 
+                                                         data.frame(Time=df[indice.end.tsp,"Time"]+df[indice.end.tsp,"DeltaT"]/2, 
+                                                                    TempC=df[indice.end.tsp,"TempC"], 
+                                                                    TempK=df[indice.end.tsp,"TempK"], 
+                                                                    R=NA, 
+                                                                    SCL=NA, 
+                                                                    IndiceK=df[indice.end.tsp,"IndiceK"], 
+                                                                    DeltaT=df[indice.end.tsp,"DeltaT"]/2), 
+                                                         df[(indice.end.tsp+1):nrow(df), ])
+                                             df[indice.end.tsp, "DeltaT"] <- df[indice.end.tsp, "DeltaT"] / 2
+                                             
+                                             
+                                             CTE_inst <- df[indice.end.tsp, "TempK"]
+                                             rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
+                                             if (!logicTransition) {
+                                               transition <- 1
+                                             } else {
+                                               transition <- 1/(1+exp(transition_S*(df[indice.end.tsp, "SCL"] - transition_P)))
+                                             }
+                                             
+                                             a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
+                                             param <- c(alpha=unname(a_inst), K=Kval)
+                                             timesunique <- c(df[indice.end.tsp, "Time"], df[indice.end.tsp+1, "Time"])
+                                             if (!is.null(integral)) {
+                                               ypre <- integral(t=timesunique[2]-timesunique[1], size=df[indice.end.tsp, "SCL"], parms=param)[1, "metric"]
+                                             } else {
+                                               out1 <- lsoda(df[indice.end.tsp, "SCL"], timesunique, derivate, param)
+                                               ypre <- as.numeric(tail(out1[,2], n=1))
+                                             }
+                                             df[indice.end.tsp+1, "R"] <- a_inst
+                                             df[indice.end.tsp+1, "SCL"] <- ypre
                                            }
                                            
-                                           if (size.end.TSP_ec <= df_ec[indice.begin.tsp, "SCL"]) {
-                                             size.end.TSP_ec <- df_ec[indice.begin.tsp, "SCL"]+(df_ec[indice.begin.tsp+1, "SCL"]-df_ec[indice.begin.tsp, "SCL"])/10
-                                           }
-                                           
-                                           indice.end.tsp <- which(df_ec[,"SCL"]>(size.end.TSP_ec))[1]-1
-                                           
-                                           if (is.na(indice.end.tsp)) indice.end.tsp <- nrow(df_ec)
-                                           
-                                           # if (is.na(indice.end.tsp)) {
-                                           #   print("AAAA 1154")
-                                           #   print(paste0("size.end.TSP_ec", as.character(size.end.TSP_ec)))
-                                           #   save(df_ec, file="df_ec.Rdata")
-                                           #   stop()
-                                           # }
-                                           df_ec <- rbind(df_ec[1:indice.end.tsp, ], 
-                                                          data.frame(Time=c(df_ec[indice.end.tsp,"Time"]+df_ec[indice.end.tsp,"DeltaT"]/3, 
-                                                                            df_ec[indice.end.tsp,"Time"]+df_ec[indice.end.tsp,"DeltaT"]*2/3), 
-                                                                     TempC=c(df_ec[indice.end.tsp,"TempC"], 
-                                                                             df_ec[indice.end.tsp,"TempC"]), 
-                                                                     TempK=c(df_ec[indice.end.tsp,"TempK"], 
-                                                                             df_ec[indice.end.tsp,"TempK"]), 
-                                                                     R=c(NA, NA), 
-                                                                     SCL=c(NA, NA), 
-                                                                     IndiceK=c(0, 0), 
-                                                                     DeltaT=c(NA, NA)), 
-                                                          df_ec[(indice.end.tsp+1):nrow(df_ec), ])
-                                           
-                                           # df_ec[, 'DeltaT'] <- c(diff(df_ec[, "Time"]), 0)
-                                           
-                                           # dt <- df_ec[, "DeltaT"]
-                                           # TK <- df_ec[, "TempK"]
-                                           
-                                           # sum(dt[1:(indice.end.tsp+1)]*TK[1:(indice.end.tsp+1)])/sum(dt[1:(indice.end.tsp+1)])
-                                           
-                                           # CTE <- cumsum(dt*TK)/cumsum(dt)
-                                           df_ec[indice.end.tsp, "DeltaT"] <- df_ec[indice.end.tsp+1,"Time"]-df_ec[indice.end.tsp,"Time"]
-                                           df_ec[indice.end.tsp+1, "DeltaT"] <- df_ec[indice.end.tsp+2,"Time"]-df_ec[indice.end.tsp+1,"Time"]
-                                           df_ec[indice.end.tsp+2, "DeltaT"] <- df_ec[indice.end.tsp+3,"Time"]-df_ec[indice.end.tsp+2,"Time"]
-                                           
-                                           
-                                           timesunique <- c(df_ec[indice.end.tsp, "Time"], df_ec[indice.end.tsp+1, "Time"])
-                                           if (!logicTransition) {
-                                             transition <- 1
-                                           } else {
-                                             transition <- 1/(1+exp(transition_S*(df_ec[indice.end.tsp, "SCL"] - transition_P)))
-                                           }
-                                           # rT <- SSM(CTE[indice.end.tsp], setpar)
-                                           # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                           CTE_inst <- df_ec[indice.end.tsp, "TempK"]
-                                           rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                           a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                           param <- c(alpha=unname(a_inst), K=Kval)
-                                           if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.end.tsp, "SCL"], 
-                                                              parms=param)[1, "metric"]
-                                           } else {
-                                             out1 <- lsoda(df_ec[indice.end.tsp, "SCL"], timesunique, derivate, param)
-                                             ypre <- as.numeric(tail(out1[,2], n=1))
-                                           }
-                                           df_ec[indice.end.tsp+1, "R"] <- a_inst
-                                           df_ec[indice.end.tsp+1, "SCL"] <- ypre
-                                           
-                                           timesunique <- c(df_ec[indice.end.tsp+1, "Time"], df_ec[indice.end.tsp+2, "Time"])
-                                           if (!logicTransition) {
-                                             transition <- 1
-                                           } else {
-                                             transition <- 1/(1+exp(transition_S*(ypre - transition_P)))
-                                           }
-                                           # rT <- SSM(CTE[indice.end.tsp+1], setpar)
-                                           # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                           CTE_inst <- df_ec[indice.end.tsp+1, "TempK"]
-                                           rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                           a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                           param <- c(alpha=unname(a_inst), K=Kval)
-                                           if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=ypre, 
-                                                              parms=param)[1, "metric"]
-                                           } else {
-                                             out1 <- lsoda(ypre, timesunique, derivate, param)
-                                             ypre <- as.numeric(tail(out1[,2], n=1))
-                                           }
-                                           df_ec[indice.end.tsp+2, "R"] <- a_inst
-                                           df_ec[indice.end.tsp+2, "SCL"] <- ypre
-                                           
-                                           t <- df_ec[indice.end.tsp:(indice.end.tsp+3), "Time"]
-                                           SCL <- df_ec[indice.end.tsp:(indice.end.tsp+3), "SCL"]
-                                           
-                                           l <- lm(t ~ poly(SCL, degree = 2))
-                                           time.end.tsp <- predict(l, newdata = data.frame(SCL=size.end.TSP_ec))
-                                           time.end.tsp <- round(time.end.tsp, 2)
-                                           
-                                           # plot(t, SCL); points(time.begin.tsp, size.begin.TSP_ec, col="red"); segments(x0=0, y0=size.begin.TSP_ec, x1=100000, y1=size.begin.TSP_ec, col="green")
-                                           
-                                           indice.end.tsp <- which(df_ec[,"Time"]>(time.end.tsp))[1]-1
-                                           # if (is.na(indice.end.tsp)) {
-                                           #   indice.end.tsp <- nrow(df_ec)
-                                           #   
-                                           #   df_ec <- rbind(df_ec, df_ec[nrow(df_ec), ])
-                                           # } else {
-                                           # 
-                                           df_ec <- rbind(df_ec[1:indice.end.tsp, ], 
-                                                          data.frame(Time=time.end.tsp, 
-                                                                     TempC=df_ec[indice.end.tsp,"TempC"], 
-                                                                     TempK=df_ec[indice.end.tsp,"TempK"], 
-                                                                     R=NA, 
-                                                                     SCL=NA, 
-                                                                     IndiceK=0, 
-                                                                     DeltaT=NA), 
-                                                          df_ec[(indice.end.tsp+1):nrow(df_ec), ])
-                                           df_ec[indice.end.tsp, "DeltaT"] <- df_ec[indice.end.tsp+1, "Time"]-df_ec[indice.end.tsp, "Time"]
-                                           df_ec[indice.end.tsp+1, "DeltaT"] <- df_ec[indice.end.tsp+2, "Time"]-df_ec[indice.end.tsp+1, "Time"]
-
-                                           
-                                           
-                                           # }
-                                           timesunique <- c(df_ec[indice.end.tsp, "Time"], df_ec[indice.end.tsp+1, "Time"])
-                                           
-                                           if (!logicTransition) {
-                                             transition <- 1
-                                           } else {
-                                             transition <- 1/(1+exp(transition_S*(df_ec[indice.end.tsp, "SCL"] - transition_P)))
-                                           }
-                                        
-                                           CTE_inst <- df_ec[indice.end.tsp, "TempK"]
-                                           rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                           a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                           
-                                           param <- c(alpha=unname(a_inst), K=Kval)
-                                           if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.end.tsp, "SCL"], 
-                                                              parms=param)[1, "metric"]
-                                           } else {
-                                             out1 <- lsoda(df_ec[indice.end.tsp, "SCL"], timesunique, derivate, param)
-                                             ypre <- as.numeric(tail(out1[,2], n=1))
-                                           }
-                                           indice.end.tsp <- indice.end.tsp+1
-                                           
-                                           df_ec[indice.end.tsp, "R"] <- a_inst
-                                           df_ec[indice.end.tsp, "SCL"] <- ypre
-                                           
-                                           
-                                           
-                                           rownames(df_ec)[indice.end.tsp] <- "End TSP"
-                                           time.end.TSP <- df_ec[indice.end.tsp,"Time"]
+                                           indice.end.tsp <- which(df[,"SCL"]>(size.end.tsp_ec))[1]-1
+                                           rownames(df)[indice.end.tsp] <- "End TSP"
+                                           time.end.tsp <- df[indice.end.tsp,"Time"]
                                          }
                                          
                                          #### End of incubation for stop.at.hatchling.metric ##########
@@ -1317,158 +1132,64 @@ info.nests <- function(x=NULL                                                  ,
                                          
                                          if (stop.at.hatchling.metric) {
                                            
-                                           if (max(df_ec[,"SCL"], na.rm=TRUE) > meanSCL) {
+                                           if (max(df[,"SCL"], na.rm=TRUE) > meanSCL) {
                                              attSAT <- TRUE
-                                             
-                                             indice.fin.incubation <- which(df_ec[,"SCL"] > meanSCL)[1]-1
-                                             
-                                             df_ec <- rbind(df_ec[1:indice.fin.incubation, ], 
-                                                            data.frame(Time=c(df_ec[indice.fin.incubation,"Time"]+df_ec[indice.fin.incubation,"DeltaT"]/3, 
-                                                                              df_ec[indice.fin.incubation,"Time"]+df_ec[indice.fin.incubation,"DeltaT"]*2/3), 
-                                                                       TempC=c(df_ec[indice.fin.incubation,"TempC"], 
-                                                                               df_ec[indice.fin.incubation,"TempC"]), 
-                                                                       TempK=c(df_ec[indice.fin.incubation,"TempK"], 
-                                                                               df_ec[indice.fin.incubation,"TempK"]), 
-                                                                       R=c(NA, NA), 
-                                                                       SCL=c(NA, NA), 
-                                                                       IndiceK=c(0, 0), 
-                                                                       DeltaT=c(NA, NA)), 
-                                                            df_ec[(indice.fin.incubation+1):nrow(df_ec), ])
-                                             
-                                             # df_ec[, 'DeltaT'] <- c(diff(df_ec[, "Time"]), 0)
-                                             # 
-                                             # dt <- df_ec[, "DeltaT"]
-                                             # TK <- df_ec[, "TempK"]
-                                             # 
-                                             # CTE <- cumsum(dt*TK)/cumsum(dt)
-                                             
-                                             df_ec[indice.fin.incubation, "DeltaT"] <- df_ec[indice.fin.incubation+1,"Time"]-df_ec[indice.fin.incubation,"Time"]
-                                             df_ec[indice.fin.incubation+1, "DeltaT"] <- df_ec[indice.fin.incubation+2,"Time"]-df_ec[indice.fin.incubation+1,"Time"]
-                                             df_ec[indice.fin.incubation+2, "DeltaT"] <- df_ec[indice.fin.incubation+3,"Time"]-df_ec[indice.fin.incubation+2,"Time"]
+                                             indice.fin.incubation <- which(df[,"SCL"] > meanSCL)[1]-1
                                              
                                              
-                                             timesunique <- c(df_ec[indice.fin.incubation, "Time"], df_ec[indice.fin.incubation+1, "Time"])
-                                             if (!logicTransition) {
-                                               transition <- 1
-                                             } else {
-                                               transition <- 1/(1+exp(transition_S*(df_ec[indice.fin.incubation, "SCL"] - transition_P)))
+                                             while(all(abs(df[,"SCL"]-(meanSCL)) > precision)) { 
+                                               
+                                               indice.fin.incubation <- which(df[,"SCL"] > meanSCL)[1]-1
+                                               
+                                               df <- rbind(df[1:indice.fin.incubation, ], 
+                                                           data.frame(Time=df[indice.fin.incubation,"Time"]+df[indice.fin.incubation,"DeltaT"]/2, 
+                                                                      TempC=df[indice.fin.incubation,"TempC"], 
+                                                                      TempK=df[indice.fin.incubation,"TempK"], 
+                                                                      R=NA, 
+                                                                      SCL=NA, 
+                                                                      IndiceK=df[indice.fin.incubation,"IndiceK"], 
+                                                                      DeltaT=df[indice.fin.incubation,"DeltaT"]/2), 
+                                                           df[(indice.fin.incubation+1):nrow(df), ])
+                                               df[indice.fin.incubation, "DeltaT"] <- df[indice.fin.incubation, "DeltaT"] / 2
+                                               
+                                               CTE_inst <- df[indice.fin.incubation, "TempK"]
+                                               rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
+                                               if (!logicTransition) {
+                                                 transition <- 1
+                                               } else {
+                                                 transition <- 1/(1+exp(transition_S*(df[indice.fin.incubation, "SCL"] - transition_P)))
+                                               }
+                                               
+                                               a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
+                                               param <- c(alpha=unname(a_inst), K=Kval)
+                                               timesunique <- c(df[indice.fin.incubation, "Time"], df[indice.fin.incubation+1, "Time"])
+                                               if (!is.null(integral)) {
+                                                 ypre <- integral(t=timesunique[2]-timesunique[1], size=df[indice.fin.incubation, "SCL"], parms=param)[1, "metric"]
+                                               } else {
+                                                 out1 <- lsoda(df[indice.fin.incubation, "SCL"], timesunique, derivate, param)
+                                                 ypre <- as.numeric(tail(out1[,2], n=1))
+                                               }
+                                               df[indice.fin.incubation+1, "R"] <- a_inst
+                                               df[indice.fin.incubation+1, "SCL"] <- ypre
                                              }
-                                             # rT <- SSM(CTE[indice.fin.incubation], setpar)
-                                             # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                             
-                                             CTE_inst <- df_ec[indice.fin.incubation, "TempK"]
-                                             rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                             a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                             
-                                             
-                                             param <- c(alpha=unname(a_inst), K=Kval)
-                                             if (!is.null(integral)) {
-                                               ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.fin.incubation, "SCL"], 
-                                                                parms=param)[1, "metric"]
-                                             } else {
-                                               out1 <- lsoda(df_ec[indice.fin.incubation, "SCL"], timesunique, derivate, param)
-                                               ypre <- as.numeric(tail(out1[,2], n=1))
-                                             }
-                                             df_ec[indice.fin.incubation+1, "R"] <- a_inst
-                                             df_ec[indice.fin.incubation+1, "SCL"] <- ypre
-                                             
-                                             timesunique <- c(df_ec[indice.fin.incubation+1, "Time"], df_ec[indice.fin.incubation+2, "Time"])
-                                             if (!logicTransition) {
-                                               transition <- 1
-                                             } else {
-                                               transition <- 1/(1+exp(transition_S*(ypre - transition_P)))
-                                             }
-                                             # rT <- SSM(CTE[indice.fin.incubation+1], setpar)
-                                             # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                             
-                                             CTE_inst <- df_ec[indice.fin.incubation+1, "TempK"]
-                                             rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                             a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                             
-                                             param <- c(alpha=unname(a_inst), K=Kval)
-                                             if (!is.null(integral)) {
-                                               ypre <- integral(t=timesunique[2]-timesunique[1], size=ypre, parms=param)[1, "metric"]
-                                             } else {
-                                               out1 <- lsoda(ypre, timesunique, derivate, param)
-                                               ypre <- as.numeric(tail(out1[,2], n=1))
-                                             }
-                                             df_ec[indice.fin.incubation+2, "R"] <- a_inst
-                                             df_ec[indice.fin.incubation+2, "SCL"] <- ypre
-                                             
-                                             t <- df_ec[indice.fin.incubation:(indice.fin.incubation+3), "Time"]
-                                             SCL <- df_ec[indice.fin.incubation:(indice.fin.incubation+3), "SCL"]
-                                             
-                                             l <- lm(t ~ poly(SCL, degree = 2))
-                                             time.fin.incubation <- predict(l, newdata = data.frame(SCL=meanSCL))
-                                             time.fin.incubation <- round(time.fin.incubation, 2)
-                                             
-                                             # plot(t, SCL); points(time.begin.tsp, size.begin.TSP_ec, col="red"); segments(x0=0, y0=size.begin.TSP_ec, x1=100000, y1=size.begin.TSP_ec, col="green")
-                                             
-                                             indice.fin.incubation <- which(df_ec[,"Time"]>(time.fin.incubation))[1]-1
-                                             
-                                             df_ec <- rbind(df_ec[1:indice.fin.incubation, ], 
-                                                            data.frame(Time=time.fin.incubation, 
-                                                                       TempC=df_ec[indice.fin.incubation,"TempC"], 
-                                                                       TempK=df_ec[indice.fin.incubation,"TempK"], 
-                                                                       R=NA, 
-                                                                       SCL=NA, 
-                                                                       IndiceK=0, 
-                                                                       DeltaT=NA), 
-                                                            df_ec[(indice.fin.incubation+1):nrow(df_ec), ])
-                                             
-                                             df_ec[indice.fin.incubation, "DeltaT"] <- df_ec[indice.fin.incubation+1, "Time"]-df_ec[indice.fin.incubation, "Time"]
-                                             df_ec[indice.fin.incubation+1, "DeltaT"] <- df_ec[indice.fin.incubation+2, "Time"]-df_ec[indice.fin.incubation+1, "Time"]
-                                             
-                                             # df_ec[, "DeltaT"] <- c(diff(df_ec[, "Time"]), 0)
-                                             # 
-                                             # dt <- df_ec[, "DeltaT"]
-                                             # TK <- df_ec[, "TempK"]
-                                             # CTE <- cumsum(dt*TK)/cumsum(dt)
-                                             
-                                             
-                                             timesunique <- c(df_ec[indice.fin.incubation, "Time"], df_ec[indice.fin.incubation+1, "Time"])
-                                             if (!logicTransition) {
-                                               transition <- 1
-                                             } else {
-                                               transition <- 1/(1+exp(transition_S*(df_ec[indice.fin.incubation, "SCL"] - transition_P)))
-                                             }
-                                             # rT <- SSM(CTE[indice.fin.incubation], setpar)
-                                             # a <- rT[[1]]*transition+rT[[2]]*(1-transition)
-                                             
-                                             CTE_inst <- df_ec[indice.fin.incubation, "TempK"]
-                                             rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
-                                             a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
-                                             
-                                             param <- c(alpha=unname(a_inst), K=Kval)
-                                             if (!is.null(integral)) {
-                                               ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.fin.incubation, "SCL"], 
-                                                                parms=param)[1, "metric"]
-                                             } else {
-                                               out1 <- lsoda(df_ec[indice.fin.incubation, "SCL"], timesunique, derivate, param)
-                                               ypre <- as.numeric(tail(out1[,2], n=1))
-                                             }
-                                             df_ec[indice.fin.incubation+1, "R"] <- a_inst
-                                             df_ec[indice.fin.incubation+1, "SCL"] <- ypre
                                              
                                              indice.fin.incubation <- indice.fin.incubation+1
                                              
-                                             rownames(df_ec)[indice.fin.incubation] <- "End Incubation"
-                                             time.end.incubation <- df_ec[indice.fin.incubation,"Time"]
+                                             rownames(df)[indice.fin.incubation] <- "End Incubation"
+                                             time.end.incubation <- df[indice.fin.incubation,"Time"]
                                              
                                              # Maintenant je tronque df de faon  ne garder que jusqu'a time.end.incubation
                                              # garde
-                                             df_ec <- df_ec[1:indice.fin.incubation,]
+                                             df <- df[1:indice.fin.incubation,]
                                              # Je garde la fin de l'incubation
-                                             df_ec[indice.fin.incubation, "IndiceK"] <- 1
-                                             df_ec[, "DeltaT"] <- c(diff(df_ec[, "Time"]), 0)
+                                             df[indice.fin.incubation, "IndiceK"] <- 1
+                                             df[, "DeltaT"] <- c(diff(df[, "Time"]), 0)
                                            } else {
                                              attSAT <- FALSE
-                                             indice.fin.incubation <- max(which(!is.na(df_ec[, "SCL"])))
-                                             rownames(df_ec)[indice.fin.incubation] <- "End Incubation"
-                                             time.end.incubation <- df_ec[indice.fin.incubation,"Time"]
-                                             df_ec[indice.fin.incubation, "IndiceK"] <- 1
-                                             
-                                             
+                                             indice.fin.incubation <- max(which(!is.na(df[, "SCL"])))
+                                             rownames(df)[indice.fin.incubation] <- "End Incubation"
+                                             time.end.incubation <- df[indice.fin.incubation,"Time"]
+                                             df[indice.fin.incubation, "IndiceK"] <- 1
                                            }
                                          } else {attSAT <- NA}
                                          
@@ -1479,35 +1200,36 @@ info.nests <- function(x=NULL                                                  ,
                                          
                                          # On peut la calculer seulement si attSAT == TRUE ou NA
                                          
+                                         
                                          if (attSAT | is.na(attSAT)) {
-                                           time.begin.middlethird <- unname((tail(df_ec$Time, n=1L)-setpar["pipping_emergence"])/3)
-                                           indice.begin.middlethird <- which(df_ec[,"Time"]>time.begin.middlethird)[1]-1
-                                           df_ec <- rbind(df_ec[1:indice.begin.middlethird, ], 
-                                                          data.frame(Time=time.begin.middlethird, 
-                                                                     TempC=df_ec[indice.begin.middlethird, "TempK"]-273.15, 
-                                                                     TempK=df_ec[indice.begin.middlethird, "TempK"], 
-                                                                     R=NA, 
-                                                                     SCL=NA, 
-                                                                     IndiceK=0, 
-                                                                     DeltaT= NA), 
-                                                          df_ec[(indice.begin.middlethird+1):nrow(df_ec), ])
+                                           time.begin.middlethird <- unname((tail(df$Time, n=1L)-setpar["pipping_emergence"])/3)
+                                           indice.begin.middlethird <- which(df[,"Time"]>time.begin.middlethird)[1]-1
+                                           df <- rbind(df[1:indice.begin.middlethird, ], 
+                                                       data.frame(Time=time.begin.middlethird, 
+                                                                  TempC=df[indice.begin.middlethird, "TempK"]-273.15, 
+                                                                  TempK=df[indice.begin.middlethird, "TempK"], 
+                                                                  R=NA, 
+                                                                  SCL=NA, 
+                                                                  IndiceK=0, 
+                                                                  DeltaT= NA), 
+                                                       df[(indice.begin.middlethird+1):nrow(df), ])
                                            
-                                           df_ec[indice.begin.middlethird,"DeltaT"] <- df_ec[indice.begin.middlethird + 1,"Time"] - df_ec[indice.begin.middlethird,"Time"]
-                                           df_ec[indice.begin.middlethird + 1,"DeltaT"] <- df_ec[indice.begin.middlethird + 2,"Time"] - df_ec[indice.begin.middlethird + 1,"Time"]
+                                           df[indice.begin.middlethird,"DeltaT"] <- df[indice.begin.middlethird + 1,"Time"] - df[indice.begin.middlethird,"Time"]
+                                           df[indice.begin.middlethird + 1,"DeltaT"] <- df[indice.begin.middlethird + 2,"Time"] - df[indice.begin.middlethird + 1,"Time"]
                                            
-                                           # sum(df_ec[1:10,"DeltaT"]); df_ec[10+1,"Time"]
-                                           # sum(df_ec[1:indice.begin.middlethird,"DeltaT"]); df_ec[indice.begin.middlethird+1,"Time"]
+                                           # sum(df[1:10,"DeltaT"]); df[10+1,"Time"]
+                                           # sum(df[1:indice.begin.middlethird,"DeltaT"]); df[indice.begin.middlethird+1,"Time"]
                                            
-                                           # timei1 <- df_ec[indice.begin.middlethird + 1,"Time"]
-                                           # dt <- df_ec[1:indice.begin.middlethird, "DeltaT"]
-                                           # TK <- df_ec[1:indice.begin.middlethird, "TempK"]
+                                           # timei1 <- df[indice.begin.middlethird + 1,"Time"]
+                                           # dt <- df[1:indice.begin.middlethird, "DeltaT"]
+                                           # TK <- df[1:indice.begin.middlethird, "TempK"]
                                            # CTE <- sum(dt*TK)/sum(dt)
-                                           CTE_inst <- df_ec[indice.begin.middlethird, "TempK"]
-                                           timesunique <- c(df_ec[indice.begin.middlethird,"Time"], df_ec[indice.begin.middlethird + 1,"Time"])
+                                           CTE_inst <- df[indice.begin.middlethird, "TempK"]
+                                           timesunique <- c(df[indice.begin.middlethird,"Time"], df[indice.begin.middlethird + 1,"Time"])
                                            if (!logicTransition) {
                                              transition <- 1
                                            } else {
-                                             transition <- 1/(1+exp(transition_S*(df_ec[indice.begin.middlethird, "SCL"] - transition_P)))
+                                             transition <- 1/(1+exp(transition_S*(df[indice.begin.middlethird, "SCL"] - transition_P)))
                                            }
                                            # rT <- SSM(CTE, setpar)
                                            rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
@@ -1515,16 +1237,16 @@ info.nests <- function(x=NULL                                                  ,
                                            a_inst <- rT_inst[[1]]*transition+rT_inst[[2]]*(1-transition)
                                            param <- c(alpha=unname(a_inst), K=Kval)
                                            if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.begin.middlethird, "SCL"], parms=param)[1, "metric"]
+                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df[indice.begin.middlethird, "SCL"], parms=param)[1, "metric"]
                                            } else {
-                                             out1 <- lsoda(df_ec[indice.begin.middlethird, "SCL"], timesunique, derivate, param)
+                                             out1 <- lsoda(df[indice.begin.middlethird, "SCL"], timesunique, derivate, param)
                                              ypre <- as.numeric(tail(out1[,2], n=1))
                                            }
                                            
-                                           df_ec[indice.begin.middlethird+1, "R"] <- a_inst
-                                           df_ec[indice.begin.middlethird+1, "SCL"] <- ypre
+                                           df[indice.begin.middlethird+1, "R"] <- a_inst
+                                           df[indice.begin.middlethird+1, "SCL"] <- ypre
                                            
-                                           rownames(df_ec)[indice.begin.middlethird+1] <- "Begin Middle-third"
+                                           rownames(df)[indice.begin.middlethird+1] <- "Begin Middle-third"
                                            size.begin.middlethird <- ypre
                                          } else {
                                            size.begin.middlethird <- NA
@@ -1538,31 +1260,31 @@ info.nests <- function(x=NULL                                                  ,
                                          # On peut la calculer seulement si attSAT == TRUE ou NA
                                          
                                          if (attSAT | is.na(attSAT)) {
-                                           time.end.middlethird <- unname((tail(df_ec$Time, n=1L)-setpar["pipping_emergence"])*2/3)
-                                           indice.end.middlethird <- which(df_ec[,"Time"]>time.end.middlethird)[1]-1
+                                           time.end.middlethird <- unname((tail(df$Time, n=1L)-setpar["pipping_emergence"])*2/3)
+                                           indice.end.middlethird <- which(df[,"Time"]>time.end.middlethird)[1]-1
                                            # Je calcul la taille
-                                           df_ec <- rbind(df_ec[1:indice.end.middlethird, ], 
-                                                          data.frame(Time=time.end.middlethird, 
-                                                                     TempC=df_ec[indice.end.middlethird, "TempK"]-273.15, 
-                                                                     TempK=df_ec[indice.end.middlethird, "TempK"], 
-                                                                     R=NA, 
-                                                                     SCL=NA, 
-                                                                     IndiceK=0, 
-                                                                     DeltaT=NA), 
-                                                          df_ec[(indice.end.middlethird+1):nrow(df_ec), ])
-                                           df_ec[indice.end.middlethird,"DeltaT"] <- df_ec[indice.end.middlethird + 1,"Time"] - df_ec[indice.end.middlethird,"Time"]
-                                           df_ec[indice.end.middlethird + 1,"DeltaT"] <- df_ec[indice.end.middlethird + 2,"Time"] - df_ec[indice.end.middlethird + 1,"Time"]
+                                           df <- rbind(df[1:indice.end.middlethird, ], 
+                                                       data.frame(Time=time.end.middlethird, 
+                                                                  TempC=df[indice.end.middlethird, "TempK"]-273.15, 
+                                                                  TempK=df[indice.end.middlethird, "TempK"], 
+                                                                  R=NA, 
+                                                                  SCL=NA, 
+                                                                  IndiceK=0, 
+                                                                  DeltaT=NA), 
+                                                       df[(indice.end.middlethird+1):nrow(df), ])
+                                           df[indice.end.middlethird,"DeltaT"] <- df[indice.end.middlethird + 1,"Time"] - df[indice.end.middlethird,"Time"]
+                                           df[indice.end.middlethird + 1,"DeltaT"] <- df[indice.end.middlethird + 2,"Time"] - df[indice.end.middlethird + 1,"Time"]
                                            
-                                           # timei1 <- df_ec[indice.end.middlethird+1,"Time"]
-                                           # dt <- df_ec[1:indice.end.middlethird, "DeltaT"]
-                                           # TK <- df_ec[1:indice.end.middlethird, "TempK"]
+                                           # timei1 <- df[indice.end.middlethird+1,"Time"]
+                                           # dt <- df[1:indice.end.middlethird, "DeltaT"]
+                                           # TK <- df[1:indice.end.middlethird, "TempK"]
                                            # CTE <- sum(dt*TK)/sum(dt)
-                                           CTE_inst <- df_ec[indice.end.middlethird, "TempK"]
-                                           timesunique <- c(df_ec[indice.end.middlethird,"Time"], df_ec[indice.end.middlethird+1,"Time"])
+                                           CTE_inst <- df[indice.end.middlethird, "TempK"]
+                                           timesunique <- c(df[indice.end.middlethird,"Time"], df[indice.end.middlethird+1,"Time"])
                                            if (!logicTransition) {
                                              transition <- 1
                                            } else {
-                                             transition <- 1/(1+exp(transition_S*(df_ec[indice.end.middlethird, "SCL"] - transition_P)))
+                                             transition <- 1/(1+exp(transition_S*(df[indice.end.middlethird, "SCL"] - transition_P)))
                                            }
                                            # rT <- SSM(CTE, setpar)
                                            rT_inst <- SSM(CTE_inst, setpar, verbose=verbose)
@@ -1571,27 +1293,22 @@ info.nests <- function(x=NULL                                                  ,
                                            param <- c(alpha=unname(a_inst), K=Kval)
                                            
                                            if (!is.null(integral)) {
-                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df_ec[indice.end.middlethird, "SCL"], 
+                                             ypre <- integral(t=timesunique[2]-timesunique[1], size=df[indice.end.middlethird, "SCL"], 
                                                               parms=param)[1, "metric"]
                                            } else {
-                                             out1 <- lsoda(df_ec[indice.end.middlethird, "SCL"], timesunique, derivate, param)
+                                             out1 <- lsoda(df[indice.end.middlethird, "SCL"], timesunique, derivate, param)
                                              ypre <- as.numeric(tail(out1[,2], n=1))
                                            }
                                            
-                                           df_ec[indice.end.middlethird+1, "R"] <- a_inst
-                                           df_ec[indice.end.middlethird+1, "SCL"] <- ypre
-                                           rownames(df_ec)[indice.end.middlethird+1] <- "End Middle-third"
+                                           df[indice.end.middlethird+1, "R"] <- a_inst
+                                           df[indice.end.middlethird+1, "SCL"] <- ypre
+                                           rownames(df)[indice.end.middlethird+1] <- "End Middle-third"
                                            size.end.middlethird <- ypre
                                          } else {
                                            size.end.middlethird <- NA
                                            time.end.middlethird <- NA
                                          }
                                          
-                                         
-                                         
-                                         df <- df_ec
-                                         
-                                         # df[, "DeltaT"] <- c(diff(df[, "Time"]), 0)
                                          
                                          indice.begin.middlethird <- which(rownames(df) == "Begin Middle-third")
                                          if (identical(indice.begin.middlethird, integer(0))) indice.begin.middlethird <- NA
@@ -1684,8 +1401,6 @@ info.nests <- function(x=NULL                                                  ,
                                                  shape1 <- mu * (((mu * (1 - mu))/v) - 1)
                                                  shape2 <- shape1 * (1 - mu)/mu
                                                  model_beta <- dbeta(SCL, shape1=shape1, shape2=shape2) 
-                                                 
-                                                 
                                                } else {
                                                  shape1 <- abs(setpar_STRN["dbeta_shape1"])
                                                  shape2 <- abs(setpar_STRN["dbeta_shape2"])
@@ -1829,12 +1544,12 @@ info.nests <- function(x=NULL                                                  ,
                                            df <- df[df[, "IndiceK"] == 1, ]
                                            
                                            indices.df <- data.frame(series=serie_en_cours, 
-                                                                    metric.begin.tsp = unname(size.begin.TSP_ec), 
-                                                                    metric.end.tsp = unname(size.end.TSP_ec), 
+                                                                    metric.begin.tsp = unname(size.begin.tsp_ec), 
+                                                                    metric.end.tsp = unname(size.end.tsp_ec), 
                                                                     hatchling.metric.mean = unname(meanSCL), 
                                                                     hatchling.metric.sd = unname(sdSCL), 
-                                                                    time.end.tsp = unname(time.end.TSP), 
-                                                                    time.begin.tsp = unname(time.begin.TSP), 
+                                                                    time.end.tsp = unname(time.end.tsp), 
+                                                                    time.begin.tsp = unname(time.begin.tsp), 
                                                                     metric.end.incubation = unname(df[nrow(df), "SCL"]), 
                                                                     time.begin.middlethird = unname(time.begin.middlethird), 
                                                                     time.end.middlethird = unname(time.end.middlethird), 
@@ -1847,12 +1562,12 @@ info.nests <- function(x=NULL                                                  ,
                                            summary <- NULL
                                            
                                            indices.df <- data.frame(series=serie_en_cours, 
-                                                                    metric.begin.tsp = unname(size.begin.TSP_ec), 
-                                                                    metric.end.tsp = unname(size.end.TSP_ec), 
+                                                                    metric.begin.tsp = unname(size.begin.tsp_ec), 
+                                                                    metric.end.tsp = unname(size.end.tsp_ec), 
                                                                     hatchling.metric.mean = unname(meanSCL), 
                                                                     hatchling.metric.sd = unname(sdSCL), 
-                                                                    time.end.tsp = unname(time.end.TSP), 
-                                                                    time.begin.tsp = unname(time.begin.TSP), 
+                                                                    time.end.tsp = unname(time.end.tsp), 
+                                                                    time.begin.tsp = unname(time.begin.tsp), 
                                                                     metric.end.incubation = unname(df[nrow(df), "SCL"]), 
                                                                     time.begin.middlethird = unname(time.begin.middlethird), 
                                                                     time.end.middlethird = unname(time.end.middlethird), 
@@ -1869,8 +1584,6 @@ info.nests <- function(x=NULL                                                  ,
                                        } else {
                                          # Je suis en stop.at.hatchling size mais trop court
                                          indices.df <- NULL
-                                         
-                                         
                                          
                                          summary <- data.frame(series=serie_en_cours, 
                                                                Temperature.max=max(df[, "TempC"], na.rm = TRUE), 

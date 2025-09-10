@@ -43,6 +43,7 @@ info.nests(
   tsd.CI = NULL,
   tsd.mcmc = NULL,
   zero = 1e-09,
+  precision = 1e-04,
   verbose = FALSE
 )
 }
@@ -122,6 +123,8 @@ info.nests(
 \item{tsd.mcmc}{A object from tsd_MHmcmc() .}
 
 \item{zero}{Value to replace 0 or 1.}
+
+\item{precision}{The precision to delimitate TSP or end of incubation}
 
 \item{verbose}{If TRUE, show more information.}
 }

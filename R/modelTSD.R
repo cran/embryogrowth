@@ -1,8 +1,15 @@
-.modelTSD <- function(par, temperatures, equation="logistic") {
+.modelTSD <- function(par, temperatures, sd=NULL, equation="logistic") {
   #  parx <- as.numeric(par)
   #  names(parx) <- colnames(par)
   #  par <- parx
   # embryogrowth:::.modelTSD(par, temperatures, equation)
+  
+  if (is.null(sd)) sd <- rep(0, length(temperatures))
+  
+  if (all(names(par) != "SD")) par <- c(par, SD=0)
+  
+  temperatures <- temperatures + par["SD"] * sd
+  
   if (equation=="logistic")	{
     if (any(names(par)=="P_low")) {
       p <- 1/(1+exp((1/par["S_low"])*(par["P_low"]-temperatures))) * 1/(1+exp((1/par["S_high"])*(par["P_high"]-temperatures)))

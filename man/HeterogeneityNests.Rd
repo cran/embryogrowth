@@ -23,10 +23,10 @@ HeterogeneityNests(
   adaptive = TRUE,
   return.mcmc = FALSE,
   trace = FALSE,
-  rules = rbind(data.frame(Name = "min", Min = 0, Max = 2), data.frame(Name = "max", Min
-    = 0, Max = 20), data.frame(Name = "S", Min = 0, Max = 10), data.frame(Name = "P", Min
-    = 0, Max = 50), data.frame(Name = "asd", Min = 0, Max = 2), data.frame(Name = "bsd",
-    Min = 0, Max = 1)),
+  rules = rbind(data.frame(Name = "min", Min = 0.01, Max = 2), data.frame(Name = "max",
+    Min = 0.02, Max = 20), data.frame(Name = "S", Min = 0, Max = 10), data.frame(Name =
+    "P", Min = 0, Max = 50), data.frame(Name = "asd", Min = 0.01, Max = 2),
+    data.frame(Name = "bsd", Min = 0.01, Max = 1)),
   fitted.parameters = c(min = 1, max = 3.95, S = 0.62, P = 5.7, asd = 0.014, bsd = 1.19),
   fixed.parameters = NULL,
   ...

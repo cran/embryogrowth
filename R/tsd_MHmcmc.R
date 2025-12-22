@@ -118,6 +118,7 @@ tsd_MHmcmc <- function(result=stop("A result of tsd() fit must be provided")    
                    n.chains = n.chains, n.adapt = n.adapt, thin=thin, 
                    trace=trace, traceML=traceML, 
                    males=result$males, N=result$N, temperatures=result$temperatures, 
+                   sd=result$sd, 
                    equation=result$equation, fixed.parameters=result$fixed.parameters, 
                    likelihood=getFromNamespace(".tsd_fit", ns="embryogrowth"), 
                    parameters_name = "par", 

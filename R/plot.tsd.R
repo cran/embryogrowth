@@ -60,7 +60,8 @@
 
 
 
-plot.tsd <- function(x, ..., 
+plot.tsd <- function(x                                                                     ,
+                     ...                                                                   ,
                      show.observations=TRUE                                                , 
                      show.observations.sd=TRUE                                             ,
                      show.model=TRUE                                                       , 
@@ -68,7 +69,7 @@ plot.tsd <- function(x, ...,
                      show.PTRT=TRUE                                                        , 
                      las.x=1                                                               , 
                      las.y=1                                                               , 
-                     lab.PT=paste0("Pivotal ", x$type)                                      , 
+                     lab.PT=paste0("Pivotal ", x$type)                                     , 
                      resultmcmc = NULL                                                     ,
                      chain=1                                                               , 
                      l=0.05                                                                , 
@@ -98,6 +99,7 @@ plot.tsd <- function(x, ...,
   females <- x$females
   N <- x$N
   temperatures <- x$temperatures
+  sd <- rep(0, length(temperatures))
   equation <- x$equation  
   
   if (x$type != "temperature") temperatures.plot <- durations.plot
@@ -120,9 +122,14 @@ plot.tsd <- function(x, ...,
   
   temperatures.plot <- seq(from=L1$xlim[1], to=L1$xlim[2], by=0.1) 
   
-  o <- P_TRT(x=x, resultmcmc=resultmcmc, chain=chain, l=l, 
-             replicate.CI=replicate.CI, temperatures=temperatures.plot, 
-             probs = c((1-range.CI)/2, 0.5, 1-(1-range.CI)/2), warn=warn)
+  o <- P_TRT(x=x                                              , 
+             resultmcmc=resultmcmc                            , 
+             chain=chain                                      , 
+             l=l                                              , 
+             replicate.CI=replicate.CI                        , 
+             temperatures=temperatures.plot                   , 
+             probs = c((1-range.CI)/2, 0.5, 1-(1-range.CI)/2) , 
+             warn=warn                                        )
   
   if (!use.ggplot) {
     L2 <- L1[!(names(L1) %in% c("errbar.tick", "errbar.lwd"

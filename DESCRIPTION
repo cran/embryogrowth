@@ -1,8 +1,8 @@
 Package: embryogrowth
 Type: Package
 Title: Tools to Analyze the Thermal Reaction Norm of Embryo Growth
-Version: 10.4
-Date: 2025-09-10
+Version: 2025.12.22
+Date: 2025-12-22
 Authors@R: person(given = "Marc",
                     family = "Girondot",
                     role = c("aut", "cre"),
@@ -19,11 +19,11 @@ LazyLoad: yes
 Encoding: UTF-8
 RoxygenNote: 7.3.3
 NeedsCompilation: no
-Packaged: 2025-09-10 16:49:49 UTC; marcgirondot
+Packaged: 2025-12-22 20:50:13 UTC; marcgirondot
 Imports: Rdpack
 RdMacros: Rdpack
 Author: Marc Girondot [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-6645-8530>)
 Maintainer: Marc Girondot <marc.girondot@gmail.com>
 Repository: CRAN
-Date/Publication: 2025-09-10 23:50:08 UTC
+Date/Publication: 2025-12-22 21:10:03 UTC

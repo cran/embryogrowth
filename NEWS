@@ -1,10 +1,16 @@
 THIS IS THE CHANGELOG OF THE "embryogrowth" PACKAGE
 
-            CHANGES IN VERSION 10.4 (2025-09-10)
+            CHANGES IN VERSION 2025.12.22 (2025-12-22)
 
 * New CRAN version - 10.3 (2025-08-08)
 * Begin, End of TSP and End of incubation are better managed in info.nests() - 10.3.1 (2025-08-21)
 * Solve a rare case with a problem in info.nests() - 10.3.2 (2025-08-21)
+* New CRAN Version - 10.4 (2025-09-10)
+* Minor change in plotR() to prevent an error when the number of replicates in mcmc quantiles when the number of row in object is lower than replicate.CI - 10.4.1 (2025-09-17)
+* New numerotation using the date - 2025.09.18 (2025-09-18)
+* New SD parameter for tsd() model - 2025.11.19 (2025-11-19)
+* The SD parameter in tsd() model can be used for mcmc - 2025.12.06 (2025.12.06)
+* New ROSIE database - 2025.12.22 (2025.12.22)
 
             CHANGES IN VERSION 10.2.x (2025-08-07)
 

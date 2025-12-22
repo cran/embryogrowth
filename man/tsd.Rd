@@ -10,6 +10,7 @@ tsd(
   females = NULL,
   N = NULL,
   temperatures = NULL,
+  sd = NULL,
   durations = NULL,
   l = 0.05,
   parameters.initial = c(P = 30, S = -2, K = 0, K1 = 1, K2 = 0, SL = -1, SH = -1),
@@ -36,6 +37,8 @@ tsd(
 
 \item{temperatures}{The constant incubation temperatures used to fit sex ratio}
 
+\item{sd}{The SD for each temperature in temperatures}
+
 \item{durations}{The duration of incubation or TSP used to fit sex ratio}
 
 \item{l}{Sex ratio limits to define TRT are l and 1-l (see Girondot, 1999)}
@@ -46,7 +49,7 @@ tsd(
 
 \item{fixed.parameters}{Parameters that will not be changed}
 
-\item{equation}{Can be "logistic", "Hill", "A-logistic", "Hulin", "Double-A-logistic", "flexit", "flexit*", "flexit**", "GSD", "logit", "probit"}
+\item{equation}{Can be "logistic", "Hill", "A-logistic", "Hulin", "Double-A-logistic", "flexit", "flexit*", "flexit**", "GSD", "logit", "probit", "stairs"}
 
 \item{replicate.CI}{Number of replicates to estimate confidence intervals}
 
@@ -167,7 +170,7 @@ tsdL <- with (CC_AtlanticSW, tsd(males=Males, females=Females,
                
 ##############
 eo <- subset(DatabaseTSD, Species=="Emys orbicularis", c("Males", "Females", 
-                                       "Incubation.temperature"))
+                                       "Incubation.temperature.set"))
                                        
 eo_Hill <- with(eo, tsd(males=Males, females=Females, 
                                        temperatures=Incubation.temperature.set,
@@ -306,8 +309,9 @@ priors <- tsd_MHmcmc_p(result=model_TSDII, accept=TRUE)
 out_mcmc <- tsd_MHmcmc(result=model_TSDII, n.iter=10000, parametersMCMC=priors)
 plot(model_TSDII, resultmcmc=out_mcmc, lab.TRT = "TRT l = 5 \%")
 predict(model_TSDII, temperatures=25:35)
-
-# Podocnemis expansa
+######################
+# Podocnemis expansa #
+######################
 Podocnemis_expansa <- subset(DatabaseTSD, !is.na(Sexed) & (Sexed != 0) & 
                        Species=="Podocnemis expansa")
 Podocnemis_expansa_Valenzuela_2001 <- subset(Podocnemis_expansa, 
@@ -413,6 +417,8 @@ SR <- 1/(
 temperatures[which.min(abs(SR - 0.5))]
 # The TRT: SH + SL
 temperatures[which.min(abs(SR - l))] - temperatures[which.min(abs(SR - (1 -l)))]
+
+                         
 }
 }
 \references{

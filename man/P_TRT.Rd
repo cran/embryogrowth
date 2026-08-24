@@ -94,18 +94,18 @@ Godfrey, M.H., Delmas, V., Girondot, M., 2003. Assessment of patterns of tempera
 Hulin, V., Delmas, V., Girondot, M., Godfrey, M.H., Guillon, J.-M., 2009. Temperature-dependent sex determination and global change: are some species at greater risk? Oecologia 160, 493-506.
 }
 \seealso{
-Other Functions for temperature-dependent sex determination: 
+Other Functions for temperature-dependent sex determination:
 \code{\link{DatabaseTSD}},
-\code{\link{DatabaseTSD.version}()},
+\code{\link[=DatabaseTSD.version]{DatabaseTSD.version()}},
 \code{\link{ROSIE}},
-\code{\link{ROSIE.version}()},
+\code{\link[=ROSIE.version]{ROSIE.version()}},
 \code{\link{TSP.list}},
-\code{\link{plot.tsd}()},
-\code{\link{predict.tsd}()},
+\code{\link[=plot.tsd]{plot.tsd()}},
+\code{\link[=predict.tsd]{predict.tsd()}},
 \code{\link{stages}},
-\code{\link{tsd}()},
-\code{\link{tsd_MHmcmc}()},
-\code{\link{tsd_MHmcmc_p}()}
+\code{\link[=tsd]{tsd()}},
+\code{\link[=tsd_MHmcmc]{tsd_MHmcmc()}},
+\code{\link[=tsd_MHmcmc_p]{tsd_MHmcmc_p()}}
 }
 \author{
 Marc Girondot \email{marc.girondot@gmail.com}

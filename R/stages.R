@@ -58,7 +58,7 @@
 #' }
 #' 
 #' parIni <- structure(c(48.66977358, 0.06178453, 0.38640902), 
-#'                    .Names = c("K", "rT", "X0"))
+#'                    names = c("K", "rT", "X0"))
 #' 
 #' fitsize.SCL <- optim(parIni, ML.Gompertz, x=kaska99.SCL[, "Days_Mean"], hessian = TRUE)
 #' 
@@ -71,7 +71,7 @@
 #'                         SDProp = c(1, 1, 1), 
 #'                         Min = c(0, 0, 0), Max = c(90, 1, 2), 
 #'                         Init = fitsize.SCL$par), 
-#'                    .Names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
+#'                    names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
 #'                    row.names = c("K", "rT", "X0"), class = "data.frame")
 #' 
 #' Bayes.Gompertz <- function(data, x) {
@@ -135,7 +135,7 @@
 #' }
 #' 
 #' parIni <- structure(c(48.66977358, 0.06178453, 0.38640902), 
-#'                     .Names = c("K", "rT", "X0"))
+#'                     names = c("K", "rT", "X0"))
 #' 
 #' fitsize.SCL.2D <- optim(parIni, ML.Gompertz.2D, x=kaska99.SCL[, "Days_Mean"], hessian = TRUE)
 #' 
@@ -164,7 +164,7 @@
 #'                         SDProp = c(1, 1, 1), 
 #'                         Min = c(0, 0, 0), Max = c(90, 1, 2), 
 #'                         Init = fitsize.SCL.2D$par), 
-#'                    .Names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
+#'                    names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
 #'                    row.names = c("K", "rT", "X0"), class = "data.frame")
 #' mcmc_run.2D <- MHalgoGen(n.iter=50000, parameters=pMCMC, data=kaska99.SCL[, "Days_Mean"], 
 #'                      likelihood=Bayes.Gompertz.2D, n.chains=1, n.adapt=100, thin=1, trace=1, 

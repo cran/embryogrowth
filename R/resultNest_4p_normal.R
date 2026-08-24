@@ -19,7 +19,7 @@
 #' x <- ChangeSSM(temperatures = (200:350)/10,
 #'                parameters = resultNest_4p_SSM$par,
 #'                initial.parameters = structure(c(3, 7, 11, 32), 
-#'                                .Names = c("Scale", "sdL", "sdH", "Peak")), 
+#'                                names = c("Scale", "sdL", "sdH", "Peak")), 
 #'                control=list(maxit=1000))
 #' pfixed <- c(rK=2.093313)
 #' resultNest_4p_normal <- searchR(parameters=x$par, fixed.parameters=pfixed, 

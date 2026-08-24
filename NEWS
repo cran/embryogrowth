@@ -1,6 +1,10 @@
 THIS IS THE CHANGELOG OF THE "embryogrowth" PACKAGE
 
-            CHANGES IN VERSION 2025.12.22 (2025-12-22)
+            CHANGES IN VERSION 2026.8.24 (2026-08-24)
+
+* New CRAN version - 2026.8.24 (2026-08-24)
+
+            CHANGES IN VERSION 2026.8.7 (2026-08-10)
 
 * New CRAN version - 10.3 (2025-08-08)
 * Begin, End of TSP and End of incubation are better managed in info.nests() - 10.3.1 (2025-08-21)
@@ -9,8 +13,23 @@ THIS IS THE CHANGELOG OF THE "embryogrowth" PACKAGE
 * Minor change in plotR() to prevent an error when the number of replicates in mcmc quantiles when the number of row in object is lower than replicate.CI - 10.4.1 (2025-09-17)
 * New numerotation using the date - 2025.09.18 (2025-09-18)
 * New SD parameter for tsd() model - 2025.11.19 (2025-11-19)
-* The SD parameter in tsd() model can be used for mcmc - 2025.12.06 (2025.12.06)
-* New ROSIE database - 2025.12.22 (2025.12.22)
+* The SD parameter in tsd() model can be used for mcmc - 2025.12.06 (2025-12-06)
+* New ROSIE database - 2025.12.22 (2025-12-22)
+* New model stairs with TransitionL et TransitionH but TRT does not still take into account these parameters - 2025.12.26 (2025-12-26)
+* New parameters for flexit**: TRTL and TRTH to limit the range of the TRT (it works now only TSD Ia or MF pattern) - 2025.12.30 (2025-12-30)
+* Correct a bug to use tsd uncertainty in info.nest() - 2026.01.18 (2026-01-18)
+* If BeginTSP, LengthTSP, or EndTSP are too small or large and expand below or above the known timeseries of temperatures, return -Ln L=+Inf and not NA - 2026.01.24 (2026-01-24)
+* New option to prevent to guess the parameters for tsd() - 2026.2.6 (2026-02-06)
+* New option stop.at.hatchling.metric for STRN - 2026.3.7 (2026-03-07)
+* info.nest() can use hatchling.metric.mean and hatchling.metric.sd from new temperatures - 2026.6.17 (2026-06-17)
+* info.nest() returns the Mass of hatchlings - 2026.6.17 (2026-06-17)
+* MovingIncubation() is compatible with the changes done the 2026-06-17 - 2026.6.18 (2026-06-18)
+* Better control of parallel computing in searchR() and GRTRN_MHmcmc() - 2026.6.21 (2026-06-21)
+* Prevent error in show.hist=TRUE within plotR when temperatures extends range of xlim - 2026.6.25 (2026-06-25)
+* New parameters stopAtMaxiter and method in searchR() - 2026.7.28 (2026-07-28)
+* SSM can use Begin and End when using trigonometric model - 2026.7.31 (2026-07-31)
+* hessian parameter in searchR to prevent estimation of Hessian - 2026.8.7 (2026-08-07)
+* Change .Names into names in structure() - 2026.8.24 (2026-08-24)
 
             CHANGES IN VERSION 10.2.x (2025-08-07)
 

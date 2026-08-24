@@ -441,6 +441,7 @@ plotR <-
       ylim <- ScalePreviousPlot()$ylim[c("begin", "end")]
       
       par(new=TRUE)
+      # temperatureshist <- temperatures[temperatures<=xlim[2]]
       if (log.hist==FALSE) {
         if (is.null(ylimH)) {
           a <- hist(x=temperatures, xlab="", ylab="", main="", axes=FALSE, freq=FALSE, 

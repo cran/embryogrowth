@@ -63,9 +63,9 @@ mv <- movement(x=dataf,
 \insertRef{11893}{embryogrowth}\cr
 }
 \seealso{
-Other Data loggers utilities: 
-\code{\link{calibrate.datalogger}()},
-\code{\link{uncertainty.datalogger}()}
+Other Data loggers utilities:
+\code{\link[=calibrate.datalogger]{calibrate.datalogger()}},
+\code{\link[=uncertainty.datalogger]{uncertainty.datalogger()}}
 }
 \author{
 Marc Girondot

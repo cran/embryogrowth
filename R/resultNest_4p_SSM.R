@@ -17,7 +17,7 @@
 #' data(nest)
 #' formated <- FormatNests(nest)
 #' x <- structure(c(109.683413821537, 614.969219372661, 306.386903812694, 
-#'  229.003478775323), .Names = c("DHA", "DHH", "T12H", "Rho25"))
+#'  229.003478775323), names = c("DHA", "DHH", "T12H", "Rho25"))
 #' pfixed <- c(rK=1.208968)
 #' resultNest_4p_SSM <- searchR(parameters=x, fixed.parameters=pfixed, 
 #' 	temperatures=formated, integral=integral.Gompertz, M0=0.3470893, 

@@ -118,9 +118,15 @@ tsd_MHmcmc_p<-function(result=stop("An output from tsd() must be provided"),
   dpriors_norm <- rbind(dpriors_norm, 
                         data.frame(Density="dnorm", Prior1=unname(ifelse(is.na(par["TransitionS_high"]), 0, par["TransitionS_high"])), Prior2=0.5, SDProp=0.5, Min=min(c(-5, ifelse(is.na(par["TransitionS_high"]), 0, par["TransitionS_high"])-5)), Max=max(c(5, ifelse(is.na(par["TransitionS_high"]), 0, par["TransitionS_high"])+5)), Init=unname(ifelse(is.na(par["TransitionS_high"]), 0, par["TransitionS_high"])), row.names = "TransitionS_high"))
   dpriors_norm <- rbind(dpriors_norm, 
-                        data.frame(Density="dnorm", Prior1=ifelse(is.na(par["TRTL"]), 1, par["TRTL"]), Prior2=sdpx, SDProp=sdpx, Min=min(c(minx-10, par["TRTL"]-5)), Max=max(c(maxx+10, par["TRTL"]+5)), Init=par["TRTL"], row.names ="TRTL"))
+                        data.frame(Density="dnorm", Prior1=ifelse(is.na(par["TRTL"]), 29, par["TRTL"]), Prior2=sdpx, SDProp=sdpx, Min=min(c(minx-10, par["TRTL"]-5)), Max=max(c(maxx+10, par["TRTL"]+5)), Init=par["TRTL"], row.names ="TRTL"))
   dpriors_norm <- rbind(dpriors_norm, 
-                        data.frame(Density="dnorm", Prior1=ifelse(is.na(par["TRTH"]), 1, par["TRTH"]), Prior2=sdpx, SDProp=sdpx, Min=min(c(minx-10, par["TRTH"]-5)), Max=max(c(maxx+10, par["TRTH"]+5)), Init=par["TRTH"], row.names ="TRTH"))
+                        data.frame(Density="dnorm", Prior1=ifelse(is.na(par["TRTH"]), 30, par["TRTH"]), Prior2=sdpx, SDProp=sdpx, Min=min(c(minx-10, par["TRTH"]-5)), Max=max(c(maxx+10, par["TRTH"]+5)), Init=par["TRTH"], row.names ="TRTH"))
+  dpriors_norm <- rbind(dpriors_norm, 
+                        data.frame(Density="dnorm", Prior1=ifelse(is.na(par["TRT"]), 1, par["TRT"]), Prior2=sdpx, SDProp=sdpx, Min=min(c(0, abs(par["TRT"]-5))), Max=max(c(10, par["TRT"]+5)), Init=par["TRT"], row.names ="TRT"))
+  dpriors_norm <- rbind(dpriors_norm, 
+                        data.frame(Density="dnorm", Prior1=ifelse(is.na(par["TransitionL"]), 0.001, par["TransitionL"]), Prior2=1, SDProp=0.1, Min=0.001, Max=max(c(10, par["TransitionL"]+5)), Init=par["TransitionL"], row.names ="TransitionL"))
+  dpriors_norm <- rbind(dpriors_norm, 
+                        data.frame(Density="dnorm", Prior1=ifelse(is.na(par["TransitionH"]), 0.001, par["TransitionH"]), Prior2=1, SDProp=0.1, Min=0.001, Max=max(c(10, par["TransitionH"]+5)), Init=par["TransitionH"], row.names ="TransitionH"))
   dpriors_norm <- rbind(dpriors_norm, 
                         data.frame(Density="dnorm", Prior1=ifelse(is.na(par["SRTRT"]), 0, par["SRTRT"]), Prior2=2, SDProp=1, Min=min(c(-10, par["SRTRT"]-5)), Max=max(c(10, par["SRTRT"]+5)), Init=par["SRTRT"], row.names ="SRTRT"))
   dpriors_norm <- rbind(dpriors_norm, 

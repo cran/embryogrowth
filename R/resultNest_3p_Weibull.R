@@ -24,7 +24,7 @@
 #'                 parameters = resultNest_4p_SSM$par,
 #'                 initial.parameters = structure(c(73.4009010417375, 304.142079511996, 
 #'                                                 27.4671689276281), 
-#'                                         .Names = c("k", "lambda", "scale")), 
+#'                                         names = c("k", "lambda", "scale")), 
 #'                 control=list(maxit=1000))
 #' pfixed <- c(rK=2.093313)
 #' resultNest_3p_Weibull <- searchR(parameters=x$par, fixed.parameters=pfixed, 

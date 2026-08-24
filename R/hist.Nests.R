@@ -68,6 +68,10 @@ hist.Nests2 <- function(x           ,
     temptotal <- append(temptotal, nidsx[it,"Temperatures C"])
   }
   
+  if (!is.null(p3p[["xlim"]])) {
+    temptotal <- temptotal[temptotal<=p3p[["xlim"]][2]]
+    temptotal <- temptotal[temptotal>=p3p[["xlim"]][1]]
+  }
   
   if (is.null(temptotal)) {
     stop("No nest is selected !")

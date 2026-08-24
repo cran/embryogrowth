@@ -21,7 +21,7 @@
 #' # Or
 #' # "T12L", "DT", "DHA",  "DHH", "DHL", "Rho25"
 #' x <- structure(c(118.431040984352, 498.205702157603, 306.056280989839, 
-#' 118.189669472381), .Names = c("DHA", "DHH", "T12H", "Rho25"))
+#' 118.189669472381), names = c("DHA", "DHH", "T12H", "Rho25"))
 #' # pfixed <- c(K=82.33) or rK=82.33/39.33
 #' pfixed <- c(rK=2.093313)
 #' resultNest_4p_SSM <- searchR(parameters=x, fixed.parameters=pfixed, 

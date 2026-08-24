@@ -13,6 +13,9 @@ searchR(
   hatchling.metric = NULL,
   M0 = NULL,
   saveAtMaxiter = FALSE,
+  stopAtMaxiter = FALSE,
+  method = c("Nelder-Mead", "BFGS"),
+  hessian = TRUE,
   fileName = "intermediate",
   weight = NULL,
   control = list(trace = 1, REPORT = 100, maxit = 500)
@@ -34,6 +37,12 @@ searchR(
 \item{M0}{Measure of hatchling size or mass proxi at laying date}
 
 \item{saveAtMaxiter}{If TRUE, each time number of interation reach maxiter, current data are saved in file with filename name}
+
+\item{stopAtMaxiter}{If TRUE, stop when number of interation reach maxiter}
+
+\item{method}{Name of the methods to be used with optimx}
+
+\item{hessian}{TRUE or FALSE if Hessian must be calculated}
 
 \item{fileName}{The intermediate results are saved in file with fileName.Rdata name}
 
@@ -142,7 +151,7 @@ plotR(resultNest_4p_SSM, ylim=c(0,6))
 # 6 parameters SSM
 ############################################################################
 x6 <- structure(c(106.567809092008, 527.359011254683, 614.208632495199, 
-2720.94506457237, 306.268259715624, 120.336791245212), .Names = c("DHA", 
+2720.94506457237, 306.268259715624, 120.336791245212), names = c("DHA", 
 "DHH", "DHL", "DT", "T12L", "Rho25"))
 
 ############################################################################
@@ -249,7 +258,7 @@ compare_AIC(test4p=resultNest_4p_SSM,
                 parameters = resultNest_4p_SSM$par,
                 initial.parameters = structure(c(73.4009010417375, 304.142079511996, 
                                                 27.4671689276281), 
-                                        .Names = c("k", "lambda", "scale")), 
+                                        names = c("k", "lambda", "scale")), 
                 control=list(maxit=1000))
 M0 <- 0.3470893 
 pfixed <- c(rK=1.208968)
@@ -266,7 +275,7 @@ compare_AIC(SSM=resultNest_4p_SSM, Weibull=resultNest_3p_Weibull)
 x <- ChangeSSM(temperatures = (200:350)/10,
                parameters = resultNest_4p_SSM$par,
                initial.parameters = structure(c(3, 7, 11, 32), 
-                               .Names = c("Scale", "sdL", "sdH", "Peak")), 
+                               names = c("Scale", "sdL", "sdH", "Peak")), 
                control=list(maxit=1000))
 M0 <- 0.3470893 
 pfixed <- c(rK=1.208968)
@@ -281,7 +290,7 @@ resultNest_4p_normal <- searchR(parameters=x$par, fixed.parameters=pfixed,
  x <- ChangeSSM(temperatures = (200:350)/10,
                parameters = resultNest_4p_SSM$par,
                initial.parameters = structure(c(3, 20, 40, 32), 
-               .Names = c("Max", "LengthB", "LengthE", "Peak")), 
+               names = c("Max", "LengthB", "LengthE", "Peak")), 
                control=list(maxit=1000))
 M0 <- 0.3470893 
 pfixed <- c(rK=1.208968)
@@ -350,7 +359,7 @@ compare_AIC(Dallwitz3p=resultNest_3p_Dallwitz, Dallwitz5p=resultNest_5p_Dallwitz
 ############################################
 
 x <- structure(c(1.48207559695689, 20.1100310234046, 31.5665036287242), 
- .Names = c("Dallwitz_b1", "Dallwitz_b2", "Dallwitz_b3"))
+ names = c("Dallwitz_b1", "Dallwitz_b2", "Dallwitz_b3"))
 resultNest_PropDev_3p_Dallwitz <- searchR(parameters=x, fixed.parameters=NULL, 
                          temperatures=formated, integral=integral.linear, M0=0, 
                          hatchling.metric=c(Mean=1, SD=NA))
@@ -359,7 +368,7 @@ resultNest_PropDev_3p_Dallwitz <- searchR(parameters=x, fixed.parameters=NULL,
          embryo.stages="Generic.ProportionDevelopment")
          
 x <- structure(c(1.48904182113431, 10.4170365155993, 31.2591665490154, 
-6.32355497589913, -1.07425378667104), .Names = c("Dallwitz_b1", 
+6.32355497589913, -1.07425378667104), names = c("Dallwitz_b1", 
 "Dallwitz_b2", "Dallwitz_b3", "Dallwitz_b4", "Dallwitz_b5"))
 resultNest_PropDev_5p_Dallwitz <- searchR(parameters=x, fixed.parameters=NULL, 
                          temperatures=formated, integral=integral.linear, M0=0, 
@@ -400,6 +409,11 @@ plotR(result=resultNest_PropDev_5p_Dallwitz,
      fixed.parameters=c(Threshold_Low=26, 
                         Threshold_High=33), 
      ylim=c(0, 1.5), curve="ML")
+
+##############################################################################
+# Control the number of cores used when parallel is TRUE
+##############################################################################
+options(mc.cores = 2)
 }
 }
 \references{

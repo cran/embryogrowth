@@ -51,7 +51,7 @@
 #'      metabolic.heating = 0, 
 #'      SexualisationTRN = structure(c(71.922411148397, 613.773055147801, 
 #'      318.059753164125, 120.327257089974), 
-#'      .Names = c("DHA", "DHH", "T12H", "Rho25")))
+#'      names = c("DHA", "DHH", "T12H", "Rho25")))
 #' with(out, plot(Time/(60*24), Incubation.length.mean/(60*24), 
 #'      xlab="Days along the season", 
 #'      ylab="Incubation duration", 
@@ -279,7 +279,7 @@ MovingIncubation <-
                                     progressbar = progressbar)
     
     
-    df <- data.frame(matrix(unlist(result.out), ncol=177, byrow=TRUE))
+    df <- data.frame(matrix(unlist(result.out), ncol=182, byrow=TRUE))
     colnames(df) <- colnames(result.out[[1]])
     df[, "Time"] <- as.numeric(df[, "Time"])
     

@@ -11,6 +11,7 @@
 #' @param df A dataframe with at least two columns named males, females or N and temperatures, Incubation.temperature or durations column
 #' @param l Sex ratio limits to define TRT are l and 1-l (see Girondot, 1999)
 #' @param parameters.initial Initial values for P, S or K search as a vector, ex. c(P=29, S=-0.3)
+#' @param propose.parameters If TRUE, try to get initial parameters based on equation; better to indicate FALSE
 #' @param fixed.parameters Parameters that will not be changed
 #' @param males.freq If TRUE data are shown as males frequency
 #' @param equation Can be "logistic", "Hill", "A-logistic", "Hulin", "Double-A-logistic", "flexit", "flexit*", "flexit**", "GSD", "logit", "probit", "stairs"
@@ -134,6 +135,22 @@
 #' eo_Alogistic <- with(eo, tsd(males=Males, females=Females, 
 #'                                  temperatures=Incubation.temperature.set, 
 #'                                  equation="a-logistic", replicate.CI=NULL))
+#' eo_Stairs <- with(eo, tsd(males=Males, females=Females, 
+#'                                  temperatures=Incubation.temperature.set, 
+#'                                  equation="stairs", replicate.CI=NULL))
+#' plot(eo_Stairs)
+#' eo_Stairs <- with(eo, tsd(males=Males, females=Females, 
+#'                                  temperatures=Incubation.temperature.set, 
+#'                                  parameters.initial = c(TRTL = 28.30, TRT = 0.68, SRTRT = -0.40, 
+#'                                  TransitionL=0.1, TransitionH=0.1),
+#'                                  equation="stairs", replicate.CI=NULL))
+#' plot(eo_Stairs)
+#' priors <- tsd_MHmcmc_p(eo_Stairs, default="dnorm")
+#' priors <- tsd_MHmcmc_p(eo_Stairs, default="dunif")
+#' 
+#' eo_Stairs_mcmc <- tsd_MHmcmc(eo_Stairs, parametersMCMC=priors)
+#' plot(eo_Stairs, resultmcmc=eo_Stairs_mcmc)
+#' 
 #' ### The Hulin model is a modification of A-logistic (See Hulin et al. 2009)
 #' 
 #' ########## Caution
@@ -372,7 +389,61 @@
 #' # The TRT: SH + SL
 #' temperatures[which.min(abs(SR - l))] - temperatures[which.min(abs(SR - (1 -l)))]
 #' 
+#' ###########################################################
+#' # The Chelonia mydas data from ROSIE database (new version)
+#' ###########################################################
+#' 
+#' Cm_ROSIE <- subset(ROSIE, subset = Species == "Chelonia_mydas")
+#' nrow(Cm_ROSIE)
+#' unique(Cm_ROSIE$Incubation_Setup)
+#' unique(Cm_ROSIE$Sexing_Method)
+#' unique(Cm_ROSIE$Chemical_Treatment)
+#' Cm <- subset(Cm_ROSIE, subset = (Data_Elsewhere == 0) & 
+#'                        (Incubation_Setup == "Constant") & 
+#'                                  (Sexing_Method == "Histology"))
+#' Cm <- Cm[(Cm$Chemical_Treatment != "DDE") | (is.na(Cm$Chemical_Treatment)), ]
+#' Cm[which(grepl("Miller", Cm$Source)), "Intersex"] <- 0
+#' Cm$Males <- Cm$Males + Cm$Intersex
+#' Cm$Total_Sexed <- Cm$Males + Cm$Females
+#' Cm <- subset(Cm, subset = (Total_Sexed != 0))
+#' 
+#' Cm$ID <- as.character(as.numeric(as.factor(Cm[, "Source"])))
+#' Cm$Clutch <- paste0(Cm$Clutch_ID, "_", Cm$ID)
+#' 
+#' Cm_all <- Cm[, c("Males", "Females", "Intersex", "Total_Sexed", 
+#'                  "RMU.2023", "Clutch", "ID", "Mean_Temp", "Source")]
+#'
+#' embryogrowth:::.modelTSD(par=c(P=29, SL=2, SH=2), 
+#'                          temperatures=Cm_all$Mean_Temp, 
+#'                          equation="flexit**")
+#' embryogrowth:::.modelTSD(par=c(P=29, SL=2, SH=2, TRTL=28), 
+#'                          temperatures=Cm_all$Mean_Temp, 
+#'                          equation="flexit**")
 #'                          
+#' min(Cm_all$Mean_Temp[Cm_all$Females != 0])
+#' max(Cm_all$Mean_Temp[Cm_all$Males != 0])
+#'
+#' tsd_flexit_all <- tsd(males = Cm_all$Males, females = Cm_all$Females, 
+#'                       temperatures = Cm_all$Mean_Temp, 
+#'                       equation = "flexit**", 
+#'                       fixed.parameters = c(TRTL=min(Cm_all$Mean_Temp[Cm_all$Females != 0]), 
+#'                                            TRTH=max(Cm_all$Mean_Temp[Cm_all$Males != 0])), 
+#'                       parameters.initial = c(P=29, SL=2, SH=2))
+#'                       
+#' plot(tsd_flexit_all)
+#' 
+#' priors_all <- tsd_MHmcmc_p(result = tsd_flexit_all, default = "dunif")
+#' flexit_CM_all <- tsd_MHmcmc(result = tsd_flexit_all, parametersMCMC = priors_all, 
+#'                             n.adapt = 1000, thin = 10, n.iter = 20000)
+#' plot(tsd_flexit_all, resultmcmc=flexit_CM_all)
+#' 
+#' outFl_all <- as.parameters(flexit_CM_all, index = 1:2000)
+#' outFl_all <- cbind(outFl_all, TRTL=outFl_all[, "P"]-outFl_all[, "SL"])
+#' outFl_all <- cbind(outFl_all, TRTH=outFl_all[, "P"]+outFl_all[, "SH"])
+#' outFl_all <- cbind(outFl_all, TRT=outFl_all[, "SL"]+outFl_all[, "SH"])
+
+#' apply(outFl_all, MARGIN=2, quantile, probs = c(0.025, 0.5, 0.975))
+
 #' }
 #' @export
 
@@ -385,8 +456,8 @@ tsd <- function(df=NULL                                                         
                 sd=NULL                                                         ,
                 durations=NULL                                                  ,
                 l=0.05                                                          , 
-                parameters.initial=c(P=30, S=-2, K=0, K1=1, K2=0, 
-                                     SL = -1, SH = -1)                          , 
+                parameters.initial=NULL                                         , 
+                propose.parameters = FALSE                                      ,
                 males.freq=TRUE                                                 , 
                 fixed.parameters=NULL                                           , 
                 equation="logistic"                                             , 
@@ -502,94 +573,101 @@ tsd <- function(df=NULL                                                         
     #    limit.low.TRT <- min(temperatures)
     #    limit.high.TRT <- max(temperatures)	
   } else {
-    if (equation == "flexit**") {
-      if (is.null(fixed.parameters)) {
-        fixed.parameters <- c(l=l)
-      }  else {
-        if (is.na(fixed.parameters["l"])) fixed.parameters <-  c(fixed.parameters, l=l)
+    if (propose.parameters) {
+      if (equation == "flexit**") {
+        if (is.null(fixed.parameters)) {
+          fixed.parameters <- c(l=l)
+        }  else {
+          if (is.na(fixed.parameters["l"])) fixed.parameters <-  c(fixed.parameters, l=l)
+        }
       }
-    }
-    ppi <- c(parameters.initial, fixed.parameters)
-    
-    if (equation != "stairs") {
-      if (is.na(ppi["P_low"])) {
-        if (is.na(ppi["P"])) {
-          if ((equation!="probit") & (equation!="logit")) {
-            ppi["P"] <- unname(temperatures[which.min(abs((males/(males+females))-0.5))][1])
+      ppi <- c(parameters.initial, fixed.parameters)
+      
+      if (equation != "stairs") {
+        if (is.na(ppi["P_low"])) {
+          if (is.na(ppi["P"])) {
+            if ((equation!="probit") & (equation!="logit")) {
+              ppi["P"] <- unname(temperatures[which.min(abs((males/(males+females))-0.5))][1])
+            } else {
+              ppi["P"] <- 0
+            }
+          }
+        }
+      }
+      
+      if (equation != "stairs") {
+        if ((is.na(ppi["S"])) & (is.na(ppi["SL"])) & (is.na(ppi["SH"]))) {
+          if ((equation!="probit")) {
+            pente <- lm(males/(males+females) ~ temperatures, weights=males+females)
+            ppi["S"] <- pente$coefficients["temperatures"]
+            if ((equation != "flexit") & (equation != "flexit*") & (equation != "flexit**")) ppi["S"] <- 1/(4*ppi["S"])
           } else {
-            ppi["P"] <- 0
+            ppi["S"] <- 0
           }
         }
+      } 
+      
+      # if (IP) ppi["S"] <- abs(ppi["S"])
+      
+      if (equation != "a-logistic") ppi <- ppi[which(names(ppi) != "K")]
+      if ((equation != "hulin") & (equation != "double-a-logistic") & (equation != "flexit")) {
+        ppi <- ppi[which(names(ppi) != "K1")]
+        ppi <- ppi[which(names(ppi) != "K2")]
       }
-    }
-    
-    if (equation != "stairs") {
-      if ((is.na(ppi["S"])) & (is.na(ppi["SL"])) & (is.na(ppi["SH"]))) {
-        if ((equation!="probit")) {
-          pente <- lm(males/(males+females) ~ temperatures, weights=males+females)
-          ppi["S"] <- pente$coefficients["temperatures"]
-          if ((equation != "flexit") & (equation != "flexit*") & (equation != "flexit**")) ppi["S"] <- 1/(4*ppi["S"])
-        } else {
-          ppi["S"] <- 0
+      if ((equation != "flexit*") & (equation != "flexit**")) {
+        ppi <- ppi[which(names(ppi) != "SL")]
+        ppi <- ppi[which(names(ppi) != "SH")]
+      }
+      
+      if (equation != "flexit**") {
+        ppi <- ppi[which(names(ppi) != "l")]
+      } else {
+        if (!is.na(ppi["S"])) {
+          if ((!is.na(ppi["SL"])) & (!is.na(ppi["SH"]))) {
+            ppi <- ppi[which(names(ppi) != "S")]
+          } else {
+            
+            if ((is.na(ppi["SL"])) | (is.na(ppi["SH"]))) {
+              ppi <- ppi[which(names(ppi) != "SL")]
+              ppi <- ppi[which(names(ppi) != "SH")]
+            }
+          }
+          ppi[which(names(ppi) == "SL")] <- abs(ppi[which(names(ppi) == "SL")])
+          ppi[which(names(ppi) == "SH")] <- abs(ppi[which(names(ppi) == "SH")])
         }
       }
-    } 
-    
-    # if (IP) ppi["S"] <- abs(ppi["S"])
-    
-    if (equation != "a-logistic") ppi <- ppi[which(names(ppi) != "K")]
-    if ((equation != "hulin") & (equation != "double-a-logistic") & (equation != "flexit")) {
-      ppi <- ppi[which(names(ppi) != "K1")]
-      ppi <- ppi[which(names(ppi) != "K2")]
-    }
-    if ((equation != "flexit*") & (equation != "flexit**")) {
-      ppi <- ppi[which(names(ppi) != "SL")]
-      ppi <- ppi[which(names(ppi) != "SH")]
-    }
-    
-    if (equation != "flexit**") {
-      ppi <- ppi[which(names(ppi) != "l")]
+      
+      if (equation == "stairs") {
+        ppi <- ppi[which(names(ppi) != "S")]
+        ppi <- ppi[which(names(ppi) != "P")]
+        ppi <- ppi[which(names(ppi) != "K")]
+        
+        if (is.na(ppi["TRTL"]))  {
+          TRTL <- min(temperatures[females != 0])
+          TRTL <- (max(temperatures[temperatures < TRTL]) + TRTL) / 2
+          ppi["TRTL"] <- TRTL
+        }
+        if (is.na(ppi["TRTH"])) 
+          if (is.na(ppi["TRT"])) {
+            TRTH <- max(temperatures[males != 0])
+            TRTH <- (min(temperatures[temperatures > TRTH]) + TRTH) / 2
+            TRT <- TRTH - TRTL
+            ppi["TRT"] <- TRT
+          }
+        
+        if (is.na(ppi["SRTRT"])) {
+          SRTRT <- which((temperatures > TRTL) & (temperatures < TRTH))
+          ppi["SRTRT"] <- logit(sum(((males[SRTRT]/N[SRTRT])*N[SRTRT]))/sum(N[SRTRT]))
+        }
+      }
+      
+      if (!is.null(fixed.parameters)) {
+        fixed.parameters <- ppi[names(fixed.parameters)]
+        ppi <- ppi[!(names(ppi) %in% names(fixed.parameters))]
+        
+      }
     } else {
-      if (!is.na(ppi["S"])) {
-        if ((!is.na(ppi["SL"])) & (!is.na(ppi["SH"]))) {
-          ppi <- ppi[which(names(ppi) != "S")]
-        } else {
-          
-          if ((is.na(ppi["SL"])) | (is.na(ppi["SH"]))) {
-            ppi <- ppi[which(names(ppi) != "SL")]
-            ppi <- ppi[which(names(ppi) != "SH")]
-          }
-        }
-        ppi[which(names(ppi) == "SL")] <- abs(ppi[which(names(ppi) == "SL")])
-        ppi[which(names(ppi) == "SH")] <- abs(ppi[which(names(ppi) == "SH")])
-      }
-    }
-    
-    if (equation == "stairs") {
-      ppi <- ppi[which(names(ppi) != "S")]
-      ppi <- ppi[which(names(ppi) != "P")]
-      ppi <- ppi[which(names(ppi) != "K")]
-      
-      if (is.na(ppi["TRTL"]))  {
-        TRTL <- min(temperatures[females != 0])
-        TRTL <- (max(temperatures[temperatures < TRTL]) + TRTL) / 2
-        ppi["TRTL"] <- TRTL
-      }
-      if (is.na(ppi["TRTH"])) {
-        TRTH <- max(temperatures[males != 0])
-        TRTH <- (min(temperatures[temperatures > TRTH]) + TRTH) / 2
-        ppi["TRTH"] <- TRTH
-      }
-      if (is.na(ppi["SRTRT"])) {
-        SRTRT <- which((temperatures > TRTL) & (temperatures < TRTH))
-        ppi["SRTRT"] <- logit(sum(((males[SRTRT]/N[SRTRT])*N[SRTRT]))/sum(N[SRTRT]))
-      }
-    }
-    
-    if (!is.null(fixed.parameters)) {
-      fixed.parameters <- ppi[names(fixed.parameters)]
-      ppi <- ppi[!(names(ppi) %in% names(fixed.parameters))]
-      
+      ppi <- parameters.initial
     }
     
     repeat {

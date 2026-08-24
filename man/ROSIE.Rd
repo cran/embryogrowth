@@ -147,18 +147,18 @@ tot_Lo <- with(totalIncubation_Lo, tsd(males=Males, females=Females,
 \insertRef{12889}{embryogrowth}\cr
 }
 \seealso{
-Other Functions for temperature-dependent sex determination: 
+Other Functions for temperature-dependent sex determination:
 \code{\link{DatabaseTSD}},
-\code{\link{DatabaseTSD.version}()},
-\code{\link{P_TRT}()},
-\code{\link{ROSIE.version}()},
+\code{\link[=DatabaseTSD.version]{DatabaseTSD.version()}},
+\code{\link[=P_TRT]{P_TRT()}},
+\code{\link[=ROSIE.version]{ROSIE.version()}},
 \code{\link{TSP.list}},
-\code{\link{plot.tsd}()},
-\code{\link{predict.tsd}()},
+\code{\link[=plot.tsd]{plot.tsd()}},
+\code{\link[=predict.tsd]{predict.tsd()}},
 \code{\link{stages}},
-\code{\link{tsd}()},
-\code{\link{tsd_MHmcmc}()},
-\code{\link{tsd_MHmcmc_p}()}
+\code{\link[=tsd]{tsd()}},
+\code{\link[=tsd_MHmcmc]{tsd_MHmcmc()}},
+\code{\link[=tsd_MHmcmc_p]{tsd_MHmcmc_p()}}
 }
 \author{
 Caleb Krueger \email{kruegeca@gmail.com}

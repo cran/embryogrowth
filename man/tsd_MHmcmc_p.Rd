@@ -66,18 +66,18 @@ plot(eo_flexit, resultmcmc = result_mcmc_tsd)
 }
 }
 \seealso{
-Other Functions for temperature-dependent sex determination: 
+Other Functions for temperature-dependent sex determination:
 \code{\link{DatabaseTSD}},
-\code{\link{DatabaseTSD.version}()},
-\code{\link{P_TRT}()},
+\code{\link[=DatabaseTSD.version]{DatabaseTSD.version()}},
+\code{\link[=P_TRT]{P_TRT()}},
 \code{\link{ROSIE}},
-\code{\link{ROSIE.version}()},
+\code{\link[=ROSIE.version]{ROSIE.version()}},
 \code{\link{TSP.list}},
-\code{\link{plot.tsd}()},
-\code{\link{predict.tsd}()},
+\code{\link[=plot.tsd]{plot.tsd()}},
+\code{\link[=predict.tsd]{predict.tsd()}},
 \code{\link{stages}},
-\code{\link{tsd}()},
-\code{\link{tsd_MHmcmc}()}
+\code{\link[=tsd]{tsd()}},
+\code{\link[=tsd_MHmcmc]{tsd_MHmcmc()}}
 }
 \author{
 Marc Girondot

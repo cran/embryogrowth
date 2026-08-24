@@ -17,8 +17,8 @@ Fit a parametric function that describes dependency of embryo growth to temperat
 \tabular{ll}{
 Package: \tab embryogrowth\cr
 Type: \tab Package\cr
-Version: \tab 2025.12.22 build 2162\cr
-Date: \tab 2025-12-22\cr
+Version: \tab 2026.8.24 build 2212\cr
+Date: \tab 2026-08-24\cr
 License: \tab GPL (>= 2)\cr
 LazyLoad: \tab yes\cr
 }
@@ -34,11 +34,11 @@ formated <- FormatNests(nest)
 # Or
 # "T12L", "DT", "DHA",  "DHH", "DHL", "Rho25"
 x <- structure(c(115.758929130522, 428.649022170996, 503.687251738993, 
-12.2621455821612, 306.308841227278, 116.35048615105), .Names = c("DHA", 
+12.2621455821612, 306.308841227278, 116.35048615105), names = c("DHA", 
 "DHH", "DHL", "DT", "T12L", "Rho25"))
 # or
 x <- structure(c(118.431040984352, 498.205702157603, 306.056280989839, 
-118.189669472381), .Names = c("DHA", "DHH", "T12H", "Rho25"))
+118.189669472381), names = c("DHA", "DHH", "T12H", "Rho25"))
 # pfixed <- c(K=82.33) or rK=82.33/39.33
 pfixed <- c(rK=2.093313)
 

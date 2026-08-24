@@ -168,6 +168,11 @@ data(resultNest_mcmc_4p_epsilon)
 plot(resultNest_mcmc_4p_epsilon, parameters="epsilon", xlim=c(-11, 11), las=1)
 plotR(resultNest_4p_epsilon, SE=c(epsilon = unname(resultNest_mcmc_4p_epsilon$SD)), 
            ylim=c(0, 3), las=1)
+           
+##############################################################################
+# Control the number of cores used when parallel is TRUE
+##############################################################################
+options(mc.cores = 2)
 }
 }
 \author{

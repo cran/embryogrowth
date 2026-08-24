@@ -51,19 +51,19 @@
 #'  x <- ChangeSSM(temperatures = (200:350)/10,
 #'                 parameters = resultNest_4p_SSM$par,
 #'                 initial.parameters = structure(c(73, 300, 26), 
-#'                                                .Names = c("k", "lambda", "scale")), 
+#'                                                names = c("k", "lambda", "scale")), 
 #'                 control=list(maxit=1000))
 #'  # normal asymmetric model
 #'  x <- ChangeSSM(temperatures = (200:350)/10,
 #'                parameters = resultNest_4p_SSM$par,
 #'                initial.parameters = structure(c(3, 10, 8, 32), 
-#'                .Names = c("Scale", "sdL", "sdH", "Peak")), 
+#'                names = c("Scale", "sdL", "sdH", "Peak")), 
 #'                control=list(maxit=1000))
 #'  # trigonometric model
 #'  x <- ChangeSSM(temperatures = (200:350)/10,
 #'                parameters = resultNest_4p_SSM$par,
 #'                initial.parameters = structure(c(3, 20, 40, 32), 
-#'                .Names = c("Max", "LengthB", "LengthE", "Peak")), 
+#'                names = c("Max", "LengthB", "LengthE", "Peak")), 
 #'                control=list(maxit=1000))
 #'
 #'  # example with a mcmc object, CI being 2.SD
@@ -122,7 +122,7 @@ ChangeSSM <- function(result = NULL,
     if (!is.null(result)) {
       parameters <- c(result$par, result$fixed.parameters)
     } else {
-      parameters <- structure(as.numeric(resultmcmc$parametersMCMC$parameters[, "Init"]), .Names=rownames(resultmcmc$parametersMCMC$parameters))
+      parameters <- structure(as.numeric(resultmcmc$parametersMCMC$parameters[, "Init"]), names=rownames(resultmcmc$parametersMCMC$parameters))
     }
   }
   
@@ -142,12 +142,12 @@ ChangeSSM <- function(result = NULL,
                   FUN = function(x) c(mean(x), sd(x), quantile(x = x, probs = c(0.025, 0.5, 0.975), na.rm = TRUE)))
     
     if (outmcmc == "quantiles") {
-      newp <- structure(rxxw[4, ], .Names = as.character(x = temperatures+273.15))
+      newp <- structure(rxxw[4, ], names = as.character(x = temperatures+273.15))
       newse <- matrix(data = c(rxxw[3, ], rxxw[5, ]), nrow=2, byrow = TRUE, 
                       dimnames = list(c("2.5%", "97.5%"),  as.character(x = temperatures+273.15)))
     } else {
-      newp <- structure(rxxw[1, ], .Names = as.character(x = temperatures+273.15))
-      newse <- structure(rxxw[2, ], .Names = as.character(x = temperatures+273.15))
+      newp <- structure(rxxw[1, ], names = as.character(x = temperatures+273.15))
+      newse <- structure(rxxw[2, ], names = as.character(x = temperatures+273.15))
     }
     
     if (!is.null(result)) {

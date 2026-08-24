@@ -24,7 +24,7 @@ data(nest)
 formated <- FormatNests(nest)
 w <- weightmaxentropy(formated, control_plot=list(xlim=c(20,36)))
 x <- structure(c(118.768297442004, 475.750095909406, 306.243694918151, 
-116.055824800264), .Names = c("DHA", "DHH", "T12H", "Rho25"))
+116.055824800264), names = c("DHA", "DHH", "T12H", "Rho25"))
 # pfixed <- c(K=82.33) or rK=82.33/39.33
 pfixed <- c(rK=2.093313)
 # K or rK are not used for integral.linear or integral.exponential

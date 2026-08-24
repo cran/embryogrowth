@@ -120,6 +120,11 @@
 #' plot(resultNest_mcmc_4p_epsilon, parameters="epsilon", xlim=c(-11, 11), las=1)
 #' plotR(resultNest_4p_epsilon, SE=c(epsilon = unname(resultNest_mcmc_4p_epsilon$SD)), 
 #'            ylim=c(0, 3), las=1)
+#'            
+#' ##############################################################################
+#' # Control the number of cores used when parallel is TRUE
+#' ##############################################################################
+#' options(mc.cores = 2)
 #' }
 #' @export
 
@@ -153,9 +158,13 @@ GRTRN_MHmcmc <- function(result=NULL                                           ,
     rm(itr)
   }
   
+  if (parallel) {
   mc.cores <- getOption("mc.cores", detectCores())
+  if (mc.cores == 1) parallel <- FALSE
+  } else {
+    mc.cores <- 1
+  }
   message(paste0("I will use ", as.character(mc.cores)," cores."))
-  
   
   if (is.list(previous)) {
     

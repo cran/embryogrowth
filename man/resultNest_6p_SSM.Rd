@@ -23,7 +23,7 @@ library(embryogrowth)
 data(nest)
 formated <- FormatNests(nest)
 x <- structure(c(104.954347370542, 3447.10062406071, 661.269363920423, 
- 96.3871849546537, 306.456389026151, 232.105840347154), .Names = c("DHA", 
+ 96.3871849546537, 306.456389026151, 232.105840347154), names = c("DHA", 
  "DHH", "DHL", "DT", "T12L", "Rho25"))
 pfixed <- c(rK=1.208968)
 resultNest_6p_SSM <- searchR(parameters=x, fixed.parameters=pfixed, 

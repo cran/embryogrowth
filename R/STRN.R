@@ -10,6 +10,8 @@
 #' @param TSP.begin Where TSP begin during the stage of beginning? In relative proportion of the stage.
 #' @param TSP.end Where TSP begin during the stage of ending? In relative proportion of the stage.
 #' @param tsd The model used to predict sex ratio, obtained from tsd()
+#' @param stop.at.hatchling.metric See info.nests()
+#' @param metric.end.incubation See info.nests()
 #' @param equation If tsd parameter is not provided, equation and parameters in Initial_STRN for tsd model must be provided.
 #' @param Sexed The number of sexed embryos with names identifying timeseries
 #' @param Males The number of males embryos with names identifying timeseries
@@ -223,6 +225,8 @@ STRN <- function(EmbryoGrowthTRN=stop("Embryo Growth Thermal Reaction Norm must 
                  TSP.begin=0                                                                 , 
                  TSP.end=0.5                                                                 , 
                  tsd=NULL                                                                    ,
+                 stop.at.hatchling.metric=FALSE                                              ,
+                 metric.end.incubation = "observed"                                          ,
                  equation=NULL                                                               , 
                  Sexed=NULL                                                                  , 
                  Males=NULL                                                                  , 
@@ -273,24 +277,26 @@ STRN <- function(EmbryoGrowthTRN=stop("Embryo Growth Thermal Reaction Norm must 
   
   if ((is.null(pSTRN)) | (itnmax == 0)) {
     x <- NULL
-    value <- getFromNamespace(".STRN_fit", ns="embryogrowth")(par=pSTRN                          , 
-                                                              fixed.parameters=fixed.parameters  ,
-                                                              equation=equation                  , 
-                                                              tsd=tsd                            , 
-                                                              Sexed=Sexed                        , 
-                                                              Males=Males                        , 
-                                                              sexratio=sexratio                  , 
-                                                              parallel=parallel                  , 
-                                                              zero=zero                          , 
-                                                              NestsResult = EmbryoGrowthTRN      , 
-                                                              embryo.stages=embryo.stages        , 
-                                                              TSP.borders=TSP.borders            , 
-                                                              TSP.begin=TSP.begin                , 
-                                                              TSP.end=TSP.end                    , 
-                                                              fill=fill                          ,
-                                                              out="likelihood"                   ,
-                                                              verbose=verbose                    , 
-                                                              WAIC=FALSE                         )
+    value <- getFromNamespace(".STRN_fit", ns="embryogrowth")(par=pSTRN                                         , 
+                                                              fixed.parameters=fixed.parameters                 ,
+                                                              equation=equation                                 , 
+                                                              tsd=tsd                                           , 
+                                                              Sexed=Sexed                                       , 
+                                                              Males=Males                                       , 
+                                                              sexratio=sexratio                                 , 
+                                                              parallel=parallel                                 , 
+                                                              zero=zero                                         , 
+                                                              NestsResult = EmbryoGrowthTRN                     , 
+                                                              embryo.stages=embryo.stages                       , 
+                                                              TSP.borders=TSP.borders                           , 
+                                                              TSP.begin=TSP.begin                               , 
+                                                              TSP.end=TSP.end                                   , 
+                                                              stop.at.hatchling.metric=stop.at.hatchling.metric , 
+                                                              metric.end.incubation = metric.end.incubation     ,
+                                                              fill=fill                                         ,
+                                                              out="likelihood"                                  ,
+                                                              verbose=verbose                                   , 
+                                                              WAIC=FALSE                                        )
     result <- list(value=value)
     result$par <- pSTRN
   } else {

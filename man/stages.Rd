@@ -53,7 +53,7 @@ ML.Gompertz <- function(x, par) {
 }
 
 parIni <- structure(c(48.66977358, 0.06178453, 0.38640902), 
-                   .Names = c("K", "rT", "X0"))
+                   names = c("K", "rT", "X0"))
 
 fitsize.SCL <- optim(parIni, ML.Gompertz, x=kaska99.SCL[, "Days_Mean"], hessian = TRUE)
 
@@ -66,7 +66,7 @@ pMCMC <- structure(list(Density = c("dunif", "dunif", "dunif"),
                         SDProp = c(1, 1, 1), 
                         Min = c(0, 0, 0), Max = c(90, 1, 2), 
                         Init = fitsize.SCL$par), 
-                   .Names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
+                   names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
                    row.names = c("K", "rT", "X0"), class = "data.frame")
 
 Bayes.Gompertz <- function(data, x) {
@@ -130,7 +130,7 @@ library(mvtnorm)
 }
 
 parIni <- structure(c(48.66977358, 0.06178453, 0.38640902), 
-                    .Names = c("K", "rT", "X0"))
+                    names = c("K", "rT", "X0"))
 
 fitsize.SCL.2D <- optim(parIni, ML.Gompertz.2D, x=kaska99.SCL[, "Days_Mean"], hessian = TRUE)
 
@@ -159,7 +159,7 @@ pMCMC <- structure(list(Density = c("dunif", "dunif", "dunif"),
                         SDProp = c(1, 1, 1), 
                         Min = c(0, 0, 0), Max = c(90, 1, 2), 
                         Init = fitsize.SCL.2D$par), 
-                   .Names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
+                   names = c("Density", "Prior1", "Prior2", "SDProp", "Min", "Max", "Init"), 
                    row.names = c("K", "rT", "X0"), class = "data.frame")
 mcmc_run.2D <- MHalgoGen(n.iter=50000, parameters=pMCMC, data=kaska99.SCL[, "Days_Mean"], 
                      likelihood=Bayes.Gompertz.2D, n.chains=1, n.adapt=100, thin=1, trace=1, 
@@ -219,18 +219,18 @@ de Moura, C.E.B., 2017. Embryonic development of the Giant South American River 
 Podocnemis expansa (Testudines: Podocnemididae). Zoomorphology.
 }
 \seealso{
-Other Functions for temperature-dependent sex determination: 
+Other Functions for temperature-dependent sex determination:
 \code{\link{DatabaseTSD}},
-\code{\link{DatabaseTSD.version}()},
-\code{\link{P_TRT}()},
+\code{\link[=DatabaseTSD.version]{DatabaseTSD.version()}},
+\code{\link[=P_TRT]{P_TRT()}},
 \code{\link{ROSIE}},
-\code{\link{ROSIE.version}()},
+\code{\link[=ROSIE.version]{ROSIE.version()}},
 \code{\link{TSP.list}},
-\code{\link{plot.tsd}()},
-\code{\link{predict.tsd}()},
-\code{\link{tsd}()},
-\code{\link{tsd_MHmcmc}()},
-\code{\link{tsd_MHmcmc_p}()}
+\code{\link[=plot.tsd]{plot.tsd()}},
+\code{\link[=predict.tsd]{predict.tsd()}},
+\code{\link[=tsd]{tsd()}},
+\code{\link[=tsd_MHmcmc]{tsd_MHmcmc()}},
+\code{\link[=tsd_MHmcmc_p]{tsd_MHmcmc_p()}}
 }
 \author{
 Marc Girondot \email{marc.girondot@universite-paris-saclay.fr}

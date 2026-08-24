@@ -156,6 +156,9 @@ P_TRT <- function(x=NULL                     ,
         errorsignK2_high <- 0
         errorsignK <- 0
         errorsigncpt <- 0
+        errorsignTransitionL <- 0
+        errorsignTransitionH <- 0
+        
         
         vcov <- solve(x$hessian)
         
@@ -184,6 +187,22 @@ P_TRT <- function(x=NULL                     ,
             if (any(sign(par[, "S"]) != sign(x$par["S"]))) {
               errorsignS <- errorsignS + sum(sign(par[, "S"]) != sign(x$par["S"]))
               par <- par[sign(par[, "S"]) == sign(x$par["S"]), , drop = FALSE]
+            }
+          }
+          
+          if (!is.na(x$par["TransitionL"])) {
+            # Je retire quand TransitionL change de signe
+            if (any(sign(par[, "TransitionL"]) != sign(x$par["TransitionL"]))) {
+              errorsignTransitionL <- errorsignTransitionL + sum(sign(par[, "TransitionL"]) != sign(x$par["TransitionL"]))
+              par <- par[sign(par[, "TransitionL"]) == sign(x$par["TransitionL"]), , drop = FALSE]
+            }
+          }
+          
+          if (!is.na(x$par["TransitionH"])) {
+            # Je retire quand TransitionH change de signe
+            if (any(sign(par[, "TransitionH"]) != sign(x$par["TransitionH"]))) {
+              errorsignTransitionH <- errorsignTransitionH + sum(sign(par[, "TransitionH"]) != sign(x$par["TransitionH"]))
+              par <- par[sign(par[, "TransitionH"]) == sign(x$par["TransitionH"]), , drop = FALSE]
             }
           }
           
@@ -303,6 +322,12 @@ P_TRT <- function(x=NULL                     ,
           }
           if (errorsignS != 0) {
             message(paste("SE for S too high in", errorsignS, "cases out of", errorsigncpt))
+          }
+          if (errorsignTransitionL != 0) {
+            message(paste("SE for TransitionL too high in", errorsignTransitionL, "cases out of", errorsigncpt))
+          }
+          if (errorsignTransitionH != 0) {
+            message(paste("SE for TransitionH too high in", errorsignTransitionH, "cases out of", errorsigncpt))
           }
           if (errorsignSL != 0) {
             message(paste("SE for SL too high in", errorsignSL, "cases out of", errorsigncpt))
@@ -705,6 +730,10 @@ P_TRT <- function(x=NULL                     ,
       
       
       if (equation=="flexit**") {
+        
+        TRTL <- xpar["TRTL"]
+        TRTH <- xpar["TRTH"]
+        
         if (!is.na(xpar["P"])) {
           P <- xpar["P"]
           SL <- xpar["SL"]
@@ -724,6 +753,13 @@ P_TRT <- function(x=NULL                     ,
           } else {
             limit.high.TRT <- P-SH
             limit.low.TRT <- P+SL
+          }
+          
+          if (!is.na(TRTL)) {
+            if(limit.low.TRT < TRTL) limit.low.TRT <- TRTL
+          }
+          if (!is.na(TRTH)) {
+            if(limit.high.TRT > TRTH) limit.high.TRT <- TRTH
           }
           
           outr <- c(lower.limit.TRT=unname(limit.low.TRT), 
@@ -785,8 +821,12 @@ P_TRT <- function(x=NULL                     ,
       }
       
       if (equation=="stairs") {
+        # Les valeurs de TransitionL et TransitionH ne sont pas pris en compte
         limit.low.TRT <- xpar["TRTL"]
         limit.high.TRT <- xpar["TRTH"]
+        if (is.na(limit.high.TRT)) {
+          limit.high.TRT <- xpar["TRTL"] + xpar["TRT"]
+        }
         
         outr <- c(lower.limit.TRT=unname(limit.low.TRT), 
                   higher.limit.TRT=unname(limit.high.TRT), 

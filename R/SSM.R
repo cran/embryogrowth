@@ -62,28 +62,28 @@
     
   }
   
-  if (any(nm == "Peak") & (any(nm == "LengthB") | any(nm == "Length"))) {
+  if (any(nm == "Peak") & (any(nm == "LengthB") | any(nm == "Length")  | any(nm == "Begin"))) {
     
     # Comme ca Peak est en degree Celsius
     T_ec <- T - 273.15
     if (is.na(parms["Flat"])) parms["Flat"] <- 0
     
     if (!is.na(parms["Length"])) parms["LengthB"] <- parms["LengthE"] <- parms["Length"]
-    if (parms["LengthE"] < 0) parms["LengthE"] <- 1E-6
-    if (parms["LengthB"] < 0) parms["LengthB"] <- 1E-6
+   if (!is.na(parms["LengthE"])) if (parms["LengthE"] <= 1E-6) parms["LengthE"] <- 1E-6
+   if (!is.na(parms["LengthB"])) if (parms["LengthB"] <= 1E-6) parms["LengthB"] <- 1E-6
     
-    
+    if (is.na(parms["MinE"]) & is.na(parms["MinB"]) & is.na(parms["Min"])) parms["Min"] <- 1E-6
     if (!is.na(parms["Min"])) parms["MinB"] <- parms["MinE"] <- parms["Min"]
-    if (parms["MinE"] < 0) parms["MinE"] <- 1E-6
-    if (parms["MinB"] < 0) parms["MinB"] <- 1E-6
+    if (parms["MinE"] <= 1E-6) parms["MinE"] <- 1E-6
+    if (parms["MinB"] <= 1E-6) parms["MinB"] <- 1E-6
     
-    parms["LengthB"] <- abs(parms["LengthB"])
-    parms["LengthE"] <- abs(parms["LengthE"])
+    if (!is.na(parms["LengthB"])) parms["LengthB"] <- abs(parms["LengthB"])
+    if (!is.na(parms["LengthB"])) parms["LengthE"] <- abs(parms["LengthE"])
     parms["MinB"] <- abs(parms["MinB"])
     parms["MinE"] <- abs(parms["MinE"])
     
-    parms["Begin"] <- parms["Peak"]-parms["LengthB"]
-    parms["End"] <- parms["Peak"]+parms["LengthE"]
+    if (is.na(parms["Begin"])) parms["Begin"] <- parms["Peak"]-parms["LengthB"]
+    if (is.na(parms["End"])) parms["End"] <- parms["Peak"]+parms["LengthE"]
     
     parms["PmoinsF"] <- parms["Peak"]-(parms["Flat"]/2)
     parms["PplusF"] <- parms["Peak"]+(parms["Flat"]/2)
@@ -107,16 +107,18 @@
     rT_L <- rT
   }
   
-  if (any(nm == "Peak") & all(nm != "LengthB")) {
+  if (any(nm == "Peak") & all(nm != "LengthB") & all(nm != "Begin") & all(nm != "Length")) {
     T_ec <- T - 273.15
     Tlogique <- ((T_ec-parms["Peak"]) < 0)
     
     if (!is.na(parms["sd"])) parms["sdL"] <- parms["sdH"] <- parms["sd"]
     
-    if (parms["sdH"] < 0) parms["sdH"] <- 1E-6
-    if (parms["sdL"] < 0) parms["sdL"] <- 1E-6
+    if (parms["sdH"] < 1E-6) parms["sdH"] <- 1E-6
+    if (parms["sdL"] < 1E-6) parms["sdL"] <- 1E-6
     
+    # C'est quoi cette formule bizarre ?
     rT <- 1E-5*parms["Scale"]*(dnorm(T_ec-parms["Peak"], mean=0, sd=ifelse(Tlogique, parms["sdL"], parms["sdH"]))*ifelse(Tlogique, 1, parms["sdH"]/parms["sdL"]))/dnorm(0, mean=0, sd=parms["sdL"])
+    # rT <- 1E-5*parms["Scale"]*(dnorm(T_ec-parms["Peak"], mean=0, sd=ifelse(Tlogique, parms["sdL"], parms["sdH"])))
     rT_L <- rT
   }
   

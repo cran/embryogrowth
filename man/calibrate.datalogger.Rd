@@ -44,9 +44,9 @@ calibrate.datalogger(control.temperatures=20:30,
 \insertRef{11124}{embryogrowth}\cr
 }
 \seealso{
-Other Data loggers utilities: 
-\code{\link{movement}()},
-\code{\link{uncertainty.datalogger}()}
+Other Data loggers utilities:
+\code{\link[=movement]{movement()}},
+\code{\link[=uncertainty.datalogger]{uncertainty.datalogger()}}
 }
 \author{
 Marc Girondot

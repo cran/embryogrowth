@@ -13,6 +13,8 @@ STRN(
   TSP.begin = 0,
   TSP.end = 0.5,
   tsd = NULL,
+  stop.at.hatchling.metric = FALSE,
+  metric.end.incubation = "observed",
   equation = NULL,
   Sexed = NULL,
   Males = NULL,
@@ -44,6 +46,10 @@ STRN(
 \item{TSP.end}{Where TSP begin during the stage of ending? In relative proportion of the stage.}
 
 \item{tsd}{The model used to predict sex ratio, obtained from tsd()}
+
+\item{stop.at.hatchling.metric}{See info.nests()}
+
+\item{metric.end.incubation}{See info.nests()}
 
 \item{equation}{If tsd parameter is not provided, equation and parameters in Initial_STRN for tsd model must be provided.}
 

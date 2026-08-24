@@ -22,18 +22,18 @@ ROSIE.version()
 }
 }
 \seealso{
-Other Functions for temperature-dependent sex determination: 
+Other Functions for temperature-dependent sex determination:
 \code{\link{DatabaseTSD}},
-\code{\link{DatabaseTSD.version}()},
-\code{\link{P_TRT}()},
+\code{\link[=DatabaseTSD.version]{DatabaseTSD.version()}},
+\code{\link[=P_TRT]{P_TRT()}},
 \code{\link{ROSIE}},
 \code{\link{TSP.list}},
-\code{\link{plot.tsd}()},
-\code{\link{predict.tsd}()},
+\code{\link[=plot.tsd]{plot.tsd()}},
+\code{\link[=predict.tsd]{predict.tsd()}},
 \code{\link{stages}},
-\code{\link{tsd}()},
-\code{\link{tsd_MHmcmc}()},
-\code{\link{tsd_MHmcmc_p}()}
+\code{\link[=tsd]{tsd()}},
+\code{\link[=tsd_MHmcmc]{tsd_MHmcmc()}},
+\code{\link[=tsd_MHmcmc_p]{tsd_MHmcmc_p()}}
 }
 \author{
 Marc Girondot \email{marc.girondot@universite-paris-saclay.fr}

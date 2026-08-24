@@ -19,7 +19,7 @@
 #' data(nest)
 #' formated <- FormatNests(nest)
 #' x <- structure(c(109.683413821537, 614.969219372661, 306.386903812694, 
-#'  229.003478775323), .Names = c("DHA", "DHH", "T12H", "Rho25"))
+#'  229.003478775323), names = c("DHA", "DHH", "T12H", "Rho25"))
 #'  
 #'  # See the stages dataset examples for justification of M0 and rK
 #'  

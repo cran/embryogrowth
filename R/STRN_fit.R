@@ -12,6 +12,8 @@
                       TSP.borders=NULL                                                           , 
                       TSP.begin=NULL                                                             , 
                       TSP.end=NULL                                                               , 
+                      stop.at.hatchling.metric=FALSE                                             ,
+                      metric.end.incubation="observed"                                           ,
                       out="likelihood"                                                           , 
                       fill=60                                                                    ,
                       verbose = FALSE                                                            , 
@@ -36,7 +38,7 @@
   # Sexed <- rep(10, length(males))
   # names(Sexed) <- rev(rev(names(resultNest_4p_SSM$data))[-(1:2)])
   # par <- structure(c(582.567096666926, 2194.0806711639, 3475.28414940385), 
-  #                           .Names = c("DHA", "DHH", "T12H"))
+  #                           names = c("DHA", "DHH", "T12H"))
   # fixed.parameters <- c(Rho25=100)
   # sexratio <- ""
   # zero <- 1E-9
@@ -63,15 +65,15 @@
   
   par_fit <- c(par, fixed.parameters)
   
-  parSTRN <- par_fit[! (names(par_fit) %in% c("K1", "K2", "K", "P", "S", "SL", "SH"))]
+  parSTRN <- par_fit[! (names(par_fit) %in% c("K1", "K2", "K", "P", "S", "SL", "SH", "TRTL", "TRTH", "l"))]
   
-  parTSD <- par_fit[(names(par_fit) %in% c("K1", "K2", "K", "P", "S", "SL", "SH"))]
+  parTSD <- par_fit[(names(par_fit) %in% c("K1", "K2", "K", "P", "S", "SL", "SH", "TRTL", "TRTH", "l"))]
   
-  if (identical(parTSD, structure(numeric(0), .Names = character(0)))) {
+  if (identical(parTSD, structure(numeric(0), names = character(0)))) {
     parTSD <- NULL
   }
   
-  if (identical(parSTRN, structure(numeric(0), .Names = character(0)))) {
+  if (identical(parSTRN, structure(numeric(0), names = character(0)))) {
     parSTRN <- NULL
   }
   
@@ -85,24 +87,46 @@
     tsd$par <- parTSD
   }
   
-  rr <- info.nests(NestsResult=NestsResult                                      ,
-                   fixed.parameters=NULL                                        ,
-                   series=serafaire                                             ,
-                   tsd=tsd                                                      , 
-                   embryo.stages=embryo.stages                                  ,
-                   TSP.borders=TSP.borders                                      ,
-                   TSP.begin=TSP.begin                                          ,
-                   TSP.end=TSP.end                                              ,
-                   parallel=parallel                                            ,
-                   replicate.CI = 0                                             , 
-                   out="summary"                                                ,
-                   SexualisationTRN = parSTRN                                   ,
-                   fill=fill                                                    ,
-                   progressbar = FALSE                                          ,
-                   warnings = FALSE                                             ,
-                   zero=zero                                                    ,
-                   WAIC = FALSE                                                 ,
-                   verbose = verbose                                            )
+  rr <- info.nests(x=NULL                                                  ,
+                   parameters=NULL                                         ,
+                   NestsResult=NestsResult                                 ,
+                   resultmcmc=NULL                                         ,
+                   hessian=NULL                                            ,
+                   GTRN.CI=NULL                                            ,
+                   fixed.parameters=NULL                                   ,
+                   SE=NULL                                                 ,
+                   temperatures=NULL                                       ,
+                   integral=NULL                                           ,
+                   derivate=NULL                                           ,
+                   hatchling.metric=NULL                                   ,
+                   stop.at.hatchling.metric=stop.at.hatchling.metric       ,
+                   metric.end.incubation = metric.end.incubation           ,
+                   M0=NULL                                                 ,
+                   series=serafaire                                        ,
+                   TSP.borders=TSP.borders                                 ,
+                   embryo.stages=embryo.stages                             ,
+                   TSP.begin=TSP.begin                                     ,
+                   TSP.end=TSP.end                                         ,
+                   replicate.CI=0                                          ,
+                   weight=NULL                                             ,
+                   out="summary"                                           ,
+                   WAIC=FALSE                                              ,
+                   fill=fill                                               ,
+                   probs= c(0.025, 0.5, 0.975)                             ,
+                   SexualisationTRN=parSTRN                                ,
+                   SexualisationTRN.mcmc=NULL                              ,
+                   SexualisationTRN.CI=NULL                                ,
+                   metabolic.heating=0                                     ,
+                   temperature.heterogeneity=0                             ,
+                   progressbar=FALSE                                       ,
+                   warnings=FALSE                                          ,
+                   parallel=parallel                                       ,
+                   tsd=tsd                                                 ,
+                   tsd.CI=NULL                                             ,
+                   tsd.mcmc=NULL                                           ,
+                   zero = zero                                             ,
+                   precision = 1E-4                                        ,
+                   verbose = verbose                                       )
   
   sr <- rr$summary[serafaire, sexratio]
   
@@ -117,16 +141,17 @@
       sr <- ifelse(sr == 1, 1-zero, sr)
       Lsr <- dbinom(prob=sr, 
                          size=Sexed, x=Males, log=TRUE)
-      atLsr <- Lsr
-      Lsr <- -sum(Lsr)
-      
-      if (WAIC) attributes(Lsr) <- list(WAIC=atLsr)
-      
-      if (is.na(Lsr)) {
-        message(paste0("Likelihood=", as.character(Lsr)))
-        message(paste0("Error in sex ratio estimation:\nSexualisationTRN=", d(parSTRN), collapse = " "))
+      if (any(is.na(Lsr))) {
+        sLsr <- +Inf
+        if (WAIC) attributes(sLsr) <- list(WAIC=ifelse(is.na(Lsr), +Inf, Lsr))
+        message(paste0("Likelihoods=", as.character(Lsr)))
+        for(i in seq_along(parSTRN))
+          message(paste0(names(parSTRN[i]), "=", as.character(parSTRN[i])))
+      } else {
+        sLsr <- -sum(Lsr)
+        if (WAIC) attributes(sLsr) <- list(WAIC=Lsr)
       }
-      return(Lsr)
+      return(sLsr)
     }
   } else {
     return(sr)

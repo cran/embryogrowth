@@ -94,7 +94,7 @@ predict.HatchingSuccess <- function(object, ...,
       #   warning("The package lmf should be present to better estimate confidence interval taking into account covariances.")
       #   for (c in 1:replicates) {
       #     SE <- object$SE
-      #     x <- structure(rnorm(n = 5, mean=par, sd=SE), .Names=names(par))
+      #     x <- structure(rnorm(n = 5, mean=par, sd=SE), names=names(par))
       #     CI[, c] <- HatchingSuccess.model(par=c(x, object$fixed.parameters), temperature)
       #   }
       #   

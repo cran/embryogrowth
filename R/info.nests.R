@@ -46,7 +46,7 @@
 #' The embryo.stages is a named vector with relative size as compared to final size at the beginning of the stage. Names are the stages.\cr
 #' For example for SCL in Caretta caretta:\cr
 #' embryo.stages=structure(c(8.4, 9.4, 13.6, 13.8, 18.9, 23.5, 32.2, 35.2, 35.5, 38.5)/39.33), \cr
-#' .Names = c("21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"))\cr
+#' names = c("21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"))\cr
 #' indicates that the stages 21 begins at the relative size of 8.4/39.33 as compared to the final size.\cr
 #' Series can be indicated as the name of the series, their numbers or series or succession of TRUE or FALSE. "all" indicates that all series must be analyzed.\cr
 #' The likelihood object is just the total likelihood of the data in the model.\cr
@@ -345,6 +345,11 @@ info.nests <- function(x=NULL                                                  ,
     if (is.null(temperatures)) {
       temperatures <- NestsResult$data
       if (is.null(hatchling.metric)) hatchling.metric <- NestsResult$hatchling.metric
+    } else {
+      # J'ai des nouvelles températures
+      hatchling.metric <- data.frame(Mean=unlist(sapply(X = temperatures$Nests, FUN = function(x) x$hatchling.metric.mean)), 
+                       SD=unlist(sapply(X = temperatures$Nests, FUN = function(x) x$hatchling.metric.sd)))
+      
     }
     if (is.null(integral)) integral <- NestsResult$integral
     if (is.null(derivate)) derivate <- NestsResult$derivate
@@ -653,7 +658,7 @@ info.nests <- function(x=NULL                                                  ,
                                    SD=rep(hatchling.metric["SD"], NBTs), row.names=name)
   }
   
-  if (is.null(hatchling.metric) | any(is.na(hatchling.metric[name, "Mean"]))) {
+  if (is.null(hatchling.metric) | any(is.na(hatchling.metric[name, "Mean"])) | is.null(hatchling.metric[name, "Mean"])) {
     # si tous sont pareils, je reprends les memes
     # Correction d'un bug, rajout de [[1]] dans result$hatchling.metric["Mean"][[1]][1] 30/7/2012
     if (all(NestsResult$hatchling.metric["Mean"]==NestsResult$hatchling.metric["Mean"][[1]][1]) & 
@@ -1337,6 +1342,7 @@ info.nests <- function(x=NULL                                                  ,
                                            TimeWeighted.GrowthRateWeighted.temperature <- sum(TC * rT * dt)/sum(rT * dt)
                                            
                                            Incubation.length <- df[nrow(df), "Time"]
+                                           Metric.end.incubation <- df[nrow(df), "SCL"]
                                            
                                            if (!is.na(indice.begin.tsp) & !is.na(indice.end.tsp)) {
                                              
@@ -1463,22 +1469,22 @@ info.nests <- function(x=NULL                                                  ,
                                              TSP.PM.TimeWeighted.GrowthRateWeighted <- sum(PM["50%", ]* rT * dt)/sum(rT * dt)
                                              TSP.PM.TimeWeighted <- sum(PM["50%", ]* dt)/sum(dt)
                                              
-                                             TSP.TimeWeighted.sexratio <- predict(tsd, temperatures = TSP.TimeWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                             TSP.GrowthWeighted.sexratio <- predict(tsd, temperatures = TSP.GrowthWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                             TSP.TimeWeighted.GrowthRateWeighted.sexratio <- predict(tsd, temperatures = TSP.TimeWeighted.GrowthRateWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             TSP.TimeWeighted.sexratio <- predict(tsdec, temperatures = TSP.TimeWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             TSP.GrowthWeighted.sexratio <- predict(tsdec, temperatures = TSP.GrowthWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             TSP.TimeWeighted.GrowthRateWeighted.sexratio <- predict(tsdec, temperatures = TSP.TimeWeighted.GrowthRateWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
                                              
-                                             MiddleThird.TimeWeighted.sexratio <- predict(tsd, temperatures = MiddleThird.TimeWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                             MiddleThird.GrowthWeighted.sexratio <- predict(tsd, temperatures = MiddleThird.GrowthWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                             MiddleThird.TimeWeighted.GrowthRateWeighted.sexratio <- predict(tsd, temperatures = MiddleThird.TimeWeighted.GrowthRateWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             MiddleThird.TimeWeighted.sexratio <- predict(tsdec, temperatures = MiddleThird.TimeWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             MiddleThird.GrowthWeighted.sexratio <- predict(tsdec, temperatures = MiddleThird.GrowthWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             MiddleThird.TimeWeighted.GrowthRateWeighted.sexratio <- predict(tsdec, temperatures = MiddleThird.TimeWeighted.GrowthRateWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
                                              
-                                             TimeWeighted.sexratio <- predict(tsd, temperatures = TimeWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                             GrowthWeighted.sexratio <- predict(tsd, temperatures = GrowthWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                             TimeWeighted.GrowthRateWeighted.sexratio <- predict(tsd, temperatures = TimeWeighted.GrowthRateWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             TimeWeighted.sexratio <- predict(tsdec, temperatures = TimeWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             GrowthWeighted.sexratio <- predict(tsdec, temperatures = GrowthWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                             TimeWeighted.GrowthRateWeighted.sexratio <- predict(tsdec, temperatures = TimeWeighted.GrowthRateWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
                                              
                                              if (!is.na(TSP.TimeWeighted.STRNWeighted.temperature)) {
-                                               TSP.TimeWeighted.STRNWeighted.sexratio <- predict(tsd, temperatures = TSP.TimeWeighted.STRNWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                               TSP.GrowthWeighted.STRNWeighted.sexratio <- predict(tsd, temperatures = TSP.GrowthWeighted.STRNWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
-                                               TSP.TimeWeighted.GrowthRateWeighted.STRNWeighted.sexratio <- predict(tsd, temperatures = TSP.TimeWeighted.GrowthRateWeighted.STRNWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                               TSP.TimeWeighted.STRNWeighted.sexratio <- predict(tsdec, temperatures = TSP.TimeWeighted.STRNWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                               TSP.GrowthWeighted.STRNWeighted.sexratio <- predict(tsdec, temperatures = TSP.GrowthWeighted.STRNWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
+                                               TSP.TimeWeighted.GrowthRateWeighted.STRNWeighted.sexratio <- predict(tsdec, temperatures = TSP.TimeWeighted.GrowthRateWeighted.STRNWeighted.temperature, replicate.CI = NULL)["50%", 1, drop=TRUE]
                                              } else {
                                                TSP.TimeWeighted.STRNWeighted.sexratio <- NA
                                                TSP.GrowthWeighted.STRNWeighted.sexratio <- NA
@@ -1506,6 +1512,7 @@ info.nests <- function(x=NULL                                                  ,
                                            
                                            summary <- data.frame(series=serie_en_cours, 
                                                                  Temperature.max=Temperature.max, 
+                                                                 Metric.end.incubation = Metric.end.incubation, 
                                                                  TimeWeighted.temperature=TimeWeighted.temperature, 
                                                                  GrowthWeighted.temperature=GrowthWeighted.temperature, 
                                                                  TimeWeighted.GrowthRateWeighted.temperature=TimeWeighted.GrowthRateWeighted.temperature, 
@@ -1587,6 +1594,7 @@ info.nests <- function(x=NULL                                                  ,
                                          
                                          summary <- data.frame(series=serie_en_cours, 
                                                                Temperature.max=max(df[, "TempC"], na.rm = TRUE), 
+                                                               Metric.end.incubation = NA, 
                                                                TimeWeighted.temperature=sum(df[, "TempC"]*df[, "DeltaT"])/sum(df[, "DeltaT"]), 
                                                                GrowthWeighted.temperature=NA, 
                                                                TimeWeighted.GrowthRateWeighted.temperature=NA, 

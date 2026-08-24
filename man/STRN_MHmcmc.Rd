@@ -99,7 +99,7 @@ sexed <- rep(10, length(males))
 names(sexed) <- rev(rev(names(resultNest_4p_SSM$data))[-(1:2)])
 Initial_STRN <- resultNest_4p_SSM$par[c("DHA", "DHH", "T12H")]
 Initial_STRN <- structure(c(582.567096666926, 2194.0806711639, 3475.28414940385), 
-                          .Names = c("DHA", "DHH", "T12H"))
+                          names = c("DHA", "DHH", "T12H"))
 fp <- c(Rho25=100)
 fitSTRN <- STRN(Initial_STRN=Initial_STRN, 
                 EmbryoGrowthTRN=resultNest_4p_SSM, 

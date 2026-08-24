@@ -79,9 +79,9 @@ legend("topleft", legend=c("Accuracy=0.5, resolution=0.5",
 \insertRef{11124}{embryogrowth}\cr
 }
 \seealso{
-Other Data loggers utilities: 
-\code{\link{calibrate.datalogger}()},
-\code{\link{movement}()}
+Other Data loggers utilities:
+\code{\link[=calibrate.datalogger]{calibrate.datalogger()}},
+\code{\link[=movement]{movement()}}
 }
 \author{
 Marc Girondot

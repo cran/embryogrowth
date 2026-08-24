@@ -97,7 +97,26 @@
   }
   
   if (equation=="stairs") {
-    p <- ifelse(temperatures < par["TRTL"], 1, ifelse(temperatures > par["TRTH"], 0, invlogit(par["SRTRT"])))
+    
+    # par <- c(TransitionSL=5, TransitionSH=10, TRTL=28.2, TRT=3, SRTRT=0)
+    # temperatures <- seq(from=20, to=40, by=0.1)
+    TransitionL <- par["TransitionL"]
+    if (is.na(TransitionL)) TransitionL <- 0.001
+    TransitionH <- par["TransitionH"]
+    if (is.na(TransitionH)) TransitionH <- 0.001
+    TRTL <- par["TRTL"]
+    TRT <- par["TRT"]
+    if (is.na(TRT)) {
+      TRTH <- par["TRTH"]
+    } else {
+      TRTH <- TRTL + TRT
+    }
+    SRTRT <- invlogit(par["SRTRT"])
+    # p <- ifelse(temperatures < par["TRTL"], 1, ifelse(temperatures > par["TRTH"], 0, invlogit(par["SRTRT"])))
+    
+    p <- (1/(1+ exp((1/TransitionL)*(temperatures - TRTL)))+1/(1+ exp((1/TransitionL)*(TRTL - temperatures)))*1/(1+ exp((1/TransitionH)*(temperatures-TRTH)))*SRTRT)*0.9995+0.00025
+    
+    # plot(temperatures, p, type="l")
   }
   
   if (equation=="flexit**") {
@@ -161,6 +180,16 @@
           ((-log((1-l)/l))/(SL*QBT+SH*(1-QBT)))*((P-temperatures))
         )
       )
+    }
+    TRTL <- par["TRTL"]
+    TRTH <- par["TRTH"]
+    
+    
+    if (!is.na(TRTL)) {
+      p <- ifelse(temperatures < TRTL, 1, p)
+    }
+    if (!is.na(TRTH)) {
+      p <- ifelse(temperatures > TRTH, 0, p)
     }
   }
   

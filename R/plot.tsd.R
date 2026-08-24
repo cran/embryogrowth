@@ -9,7 +9,7 @@
 #' @param show.model Should the model be shown
 #' @param show.PTRT Should the P and TRT information be shown
 #' @param resultmcmc A result of tsd_MHmcmc()
-#' @param chain What chain to be used is resultmcmc is provided
+#' @param chain What chain to be used if resultmcmc is provided
 #' @param temperatures.plot Temperatures used for showing curves of sex ratio
 #' @param durations.plot Durations used for showing curves of sex ratio
 #' @param replicate.CI replicate.CI replicates from the hessian matrix to estimate CI 

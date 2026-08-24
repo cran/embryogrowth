@@ -83,19 +83,19 @@ newx <- ChangeSSM(temperatures = (200:350)/10, parameters = x0,
  x <- ChangeSSM(temperatures = (200:350)/10,
                 parameters = resultNest_4p_SSM$par,
                 initial.parameters = structure(c(73, 300, 26), 
-                                               .Names = c("k", "lambda", "scale")), 
+                                               names = c("k", "lambda", "scale")), 
                 control=list(maxit=1000))
  # normal asymmetric model
  x <- ChangeSSM(temperatures = (200:350)/10,
                parameters = resultNest_4p_SSM$par,
                initial.parameters = structure(c(3, 10, 8, 32), 
-               .Names = c("Scale", "sdL", "sdH", "Peak")), 
+               names = c("Scale", "sdL", "sdH", "Peak")), 
                control=list(maxit=1000))
  # trigonometric model
  x <- ChangeSSM(temperatures = (200:350)/10,
                parameters = resultNest_4p_SSM$par,
                initial.parameters = structure(c(3, 20, 40, 32), 
-               .Names = c("Max", "LengthB", "LengthE", "Peak")), 
+               names = c("Max", "LengthB", "LengthE", "Peak")), 
                control=list(maxit=1000))
 
  # example with a mcmc object, CI being 2.SD

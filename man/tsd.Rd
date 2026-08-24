@@ -13,7 +13,8 @@ tsd(
   sd = NULL,
   durations = NULL,
   l = 0.05,
-  parameters.initial = c(P = 30, S = -2, K = 0, K1 = 1, K2 = 0, SL = -1, SH = -1),
+  parameters.initial = NULL,
+  propose.parameters = FALSE,
   males.freq = TRUE,
   fixed.parameters = NULL,
   equation = "logistic",
@@ -44,6 +45,8 @@ tsd(
 \item{l}{Sex ratio limits to define TRT are l and 1-l (see Girondot, 1999)}
 
 \item{parameters.initial}{Initial values for P, S or K search as a vector, ex. c(P=29, S=-0.3)}
+
+\item{propose.parameters}{If TRUE, try to get initial parameters based on equation; better to indicate FALSE}
 
 \item{males.freq}{If TRUE data are shown as males frequency}
 
@@ -180,6 +183,22 @@ eo_logistic <- tsd(eo, replicate.CI=NULL)
 eo_Alogistic <- with(eo, tsd(males=Males, females=Females, 
                                  temperatures=Incubation.temperature.set, 
                                  equation="a-logistic", replicate.CI=NULL))
+eo_Stairs <- with(eo, tsd(males=Males, females=Females, 
+                                 temperatures=Incubation.temperature.set, 
+                                 equation="stairs", replicate.CI=NULL))
+plot(eo_Stairs)
+eo_Stairs <- with(eo, tsd(males=Males, females=Females, 
+                                 temperatures=Incubation.temperature.set, 
+                                 parameters.initial = c(TRTL = 28.30, TRT = 0.68, SRTRT = -0.40, 
+                                 TransitionL=0.1, TransitionH=0.1),
+                                 equation="stairs", replicate.CI=NULL))
+plot(eo_Stairs)
+priors <- tsd_MHmcmc_p(eo_Stairs, default="dnorm")
+priors <- tsd_MHmcmc_p(eo_Stairs, default="dunif")
+
+eo_Stairs_mcmc <- tsd_MHmcmc(eo_Stairs, parametersMCMC=priors)
+plot(eo_Stairs, resultmcmc=eo_Stairs_mcmc)
+
 ### The Hulin model is a modification of A-logistic (See Hulin et al. 2009)
 
 ########## Caution
@@ -418,7 +437,59 @@ temperatures[which.min(abs(SR - 0.5))]
 # The TRT: SH + SL
 temperatures[which.min(abs(SR - l))] - temperatures[which.min(abs(SR - (1 -l)))]
 
+###########################################################
+# The Chelonia mydas data from ROSIE database (new version)
+###########################################################
+
+Cm_ROSIE <- subset(ROSIE, subset = Species == "Chelonia_mydas")
+nrow(Cm_ROSIE)
+unique(Cm_ROSIE$Incubation_Setup)
+unique(Cm_ROSIE$Sexing_Method)
+unique(Cm_ROSIE$Chemical_Treatment)
+Cm <- subset(Cm_ROSIE, subset = (Data_Elsewhere == 0) & 
+                       (Incubation_Setup == "Constant") & 
+                                 (Sexing_Method == "Histology"))
+Cm <- Cm[(Cm$Chemical_Treatment != "DDE") | (is.na(Cm$Chemical_Treatment)), ]
+Cm[which(grepl("Miller", Cm$Source)), "Intersex"] <- 0
+Cm$Males <- Cm$Males + Cm$Intersex
+Cm$Total_Sexed <- Cm$Males + Cm$Females
+Cm <- subset(Cm, subset = (Total_Sexed != 0))
+
+Cm$ID <- as.character(as.numeric(as.factor(Cm[, "Source"])))
+Cm$Clutch <- paste0(Cm$Clutch_ID, "_", Cm$ID)
+
+Cm_all <- Cm[, c("Males", "Females", "Intersex", "Total_Sexed", 
+                 "RMU.2023", "Clutch", "ID", "Mean_Temp", "Source")]
+
+embryogrowth:::.modelTSD(par=c(P=29, SL=2, SH=2), 
+                         temperatures=Cm_all$Mean_Temp, 
+                         equation="flexit**")
+embryogrowth:::.modelTSD(par=c(P=29, SL=2, SH=2, TRTL=28), 
+                         temperatures=Cm_all$Mean_Temp, 
+                         equation="flexit**")
                          
+min(Cm_all$Mean_Temp[Cm_all$Females != 0])
+max(Cm_all$Mean_Temp[Cm_all$Males != 0])
+
+tsd_flexit_all <- tsd(males = Cm_all$Males, females = Cm_all$Females, 
+                      temperatures = Cm_all$Mean_Temp, 
+                      equation = "flexit**", 
+                      fixed.parameters = c(TRTL=min(Cm_all$Mean_Temp[Cm_all$Females != 0]), 
+                                           TRTH=max(Cm_all$Mean_Temp[Cm_all$Males != 0])), 
+                      parameters.initial = c(P=29, SL=2, SH=2))
+                      
+plot(tsd_flexit_all)
+
+priors_all <- tsd_MHmcmc_p(result = tsd_flexit_all, default = "dunif")
+flexit_CM_all <- tsd_MHmcmc(result = tsd_flexit_all, parametersMCMC = priors_all, 
+                            n.adapt = 1000, thin = 10, n.iter = 20000)
+plot(tsd_flexit_all, resultmcmc=flexit_CM_all)
+
+outFl_all <- as.parameters(flexit_CM_all, index = 1:2000)
+outFl_all <- cbind(outFl_all, TRTL=outFl_all[, "P"]-outFl_all[, "SL"])
+outFl_all <- cbind(outFl_all, TRTH=outFl_all[, "P"]+outFl_all[, "SH"])
+outFl_all <- cbind(outFl_all, TRT=outFl_all[, "SL"]+outFl_all[, "SH"])
+apply(outFl_all, MARGIN=2, quantile, probs = c(0.025, 0.5, 0.975))
 }
 }
 \references{
@@ -428,18 +499,18 @@ temperatures[which.min(abs(SR - l))] - temperatures[which.min(abs(SR - (1 -l)))]
 \insertRef{5790}{embryogrowth}\cr
 }
 \seealso{
-Other Functions for temperature-dependent sex determination: 
+Other Functions for temperature-dependent sex determination:
 \code{\link{DatabaseTSD}},
-\code{\link{DatabaseTSD.version}()},
-\code{\link{P_TRT}()},
+\code{\link[=DatabaseTSD.version]{DatabaseTSD.version()}},
+\code{\link[=P_TRT]{P_TRT()}},
 \code{\link{ROSIE}},
-\code{\link{ROSIE.version}()},
+\code{\link[=ROSIE.version]{ROSIE.version()}},
 \code{\link{TSP.list}},
-\code{\link{plot.tsd}()},
-\code{\link{predict.tsd}()},
+\code{\link[=plot.tsd]{plot.tsd()}},
+\code{\link[=predict.tsd]{predict.tsd()}},
 \code{\link{stages}},
-\code{\link{tsd_MHmcmc}()},
-\code{\link{tsd_MHmcmc_p}()}
+\code{\link[=tsd_MHmcmc]{tsd_MHmcmc()}},
+\code{\link[=tsd_MHmcmc_p]{tsd_MHmcmc_p()}}
 }
 \author{
 Marc Girondot \email{marc.girondot@gmail.com}

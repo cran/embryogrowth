@@ -23,7 +23,7 @@
 #' # 4 parameters
 #' ############################################################################
 #' x <- structure(c(105.966881676793, 613.944134764125, 306.449533440186, 
-#'                 118.193882815108), .Names = c("DHA", "DHH", "T12H", "Rho25"))
+#'                 118.193882815108), names = c("DHA", "DHH", "T12H", "Rho25"))
 #' resultNest_4p_SSM <- searchR(parameters=x, fixed.parameters=pfixed, 
 #' 	temperatures=formated, integral=integral.Gompertz, M0=M0, 
 #' 	hatchling.metric=c(Mean=39.33, SD=1.92))

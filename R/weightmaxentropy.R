@@ -22,7 +22,7 @@
 #' w <- weightmaxentropy(temperatures=formated, control_plot=list(xlim=c(20,36)))
 #' x <- structure(c(120.940334922916, 467.467455887442,  
 #' 	306.176613681557, 117.857995419495),  
-#' 	.Names = c("DHA", "DHH", "T12H", "Rho25"))
+#' 	names = c("DHA", "DHH", "T12H", "Rho25"))
 #' # pfixed <- c(K=82.33) or rK=82.33/39.33
 #' pfixed <- c(rK=2.093313)
 #' # K or rK are not used for dydt.linear or dydt.exponential

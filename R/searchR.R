@@ -10,6 +10,9 @@
 #' @param hatchling.metric A vector with Mean and SD of size of hatchlings, ex. hatchling.metric=c(Mean=39, SD=3). Can be a data.frame also. See description
 #' @param M0 Measure of hatchling size or mass proxi at laying date
 #' @param saveAtMaxiter If TRUE, each time number of interation reach maxiter, current data are saved in file with filename name
+#' @param stopAtMaxiter If TRUE, stop when number of interation reach maxiter
+#' @param method Name of the methods to be used with optimx
+#' @param hessian TRUE or FALSE if Hessian must be calculated
 #' @param fileName The intermediate results are saved in file with fileName.Rdata name
 #' @param weight A named vector of the weight for each nest for likelihood estimation
 #' @param control List for control parameters for optimx
@@ -114,7 +117,7 @@
 #' # 6 parameters SSM
 #' ############################################################################
 #' x6 <- structure(c(106.567809092008, 527.359011254683, 614.208632495199, 
-#' 2720.94506457237, 306.268259715624, 120.336791245212), .Names = c("DHA", 
+#' 2720.94506457237, 306.268259715624, 120.336791245212), names = c("DHA", 
 #' "DHH", "DHL", "DT", "T12L", "Rho25"))
 #' 
 #' ############################################################################
@@ -221,7 +224,7 @@
 #'                 parameters = resultNest_4p_SSM$par,
 #'                 initial.parameters = structure(c(73.4009010417375, 304.142079511996, 
 #'                                                 27.4671689276281), 
-#'                                         .Names = c("k", "lambda", "scale")), 
+#'                                         names = c("k", "lambda", "scale")), 
 #'                 control=list(maxit=1000))
 #' M0 <- 0.3470893 
 #' pfixed <- c(rK=1.208968)
@@ -238,7 +241,7 @@
 #' x <- ChangeSSM(temperatures = (200:350)/10,
 #'                parameters = resultNest_4p_SSM$par,
 #'                initial.parameters = structure(c(3, 7, 11, 32), 
-#'                                .Names = c("Scale", "sdL", "sdH", "Peak")), 
+#'                                names = c("Scale", "sdL", "sdH", "Peak")), 
 #'                control=list(maxit=1000))
 #' M0 <- 0.3470893 
 #' pfixed <- c(rK=1.208968)
@@ -253,7 +256,7 @@
 #'  x <- ChangeSSM(temperatures = (200:350)/10,
 #'                parameters = resultNest_4p_SSM$par,
 #'                initial.parameters = structure(c(3, 20, 40, 32), 
-#'                .Names = c("Max", "LengthB", "LengthE", "Peak")), 
+#'                names = c("Max", "LengthB", "LengthE", "Peak")), 
 #'                control=list(maxit=1000))
 #' M0 <- 0.3470893 
 #' pfixed <- c(rK=1.208968)
@@ -322,7 +325,7 @@
 #' ############################################
 #' 
 #' x <- structure(c(1.48207559695689, 20.1100310234046, 31.5665036287242), 
-#'  .Names = c("Dallwitz_b1", "Dallwitz_b2", "Dallwitz_b3"))
+#'  names = c("Dallwitz_b1", "Dallwitz_b2", "Dallwitz_b3"))
 #' resultNest_PropDev_3p_Dallwitz <- searchR(parameters=x, fixed.parameters=NULL, 
 #'                          temperatures=formated, integral=integral.linear, M0=0, 
 #'                          hatchling.metric=c(Mean=1, SD=NA))
@@ -331,7 +334,7 @@
 #'          embryo.stages="Generic.ProportionDevelopment")
 #'          
 #' x <- structure(c(1.48904182113431, 10.4170365155993, 31.2591665490154, 
-#' 6.32355497589913, -1.07425378667104), .Names = c("Dallwitz_b1", 
+#' 6.32355497589913, -1.07425378667104), names = c("Dallwitz_b1", 
 #' "Dallwitz_b2", "Dallwitz_b3", "Dallwitz_b4", "Dallwitz_b5"))
 #' resultNest_PropDev_5p_Dallwitz <- searchR(parameters=x, fixed.parameters=NULL, 
 #'                          temperatures=formated, integral=integral.linear, M0=0, 
@@ -372,6 +375,11 @@
 #'      fixed.parameters=c(Threshold_Low=26, 
 #'                         Threshold_High=33), 
 #'      ylim=c(0, 1.5), curve="ML")
+#' 
+#' ##############################################################################
+#' # Control the number of cores used when parallel is TRUE
+#' ##############################################################################
+#' options(mc.cores = 2)
 #' }
 #' @export
 
@@ -384,6 +392,9 @@ searchR <- function(parameters=stop('Initial set of parameters must be provided'
                     hatchling.metric=NULL                                        , 
                     M0=NULL                                                      , 
                     saveAtMaxiter=FALSE                                          , 
+                    stopAtMaxiter=FALSE                                          , 
+                    method = c("Nelder-Mead","BFGS")                             ,
+                    hessian = TRUE                                               ,
                     fileName="intermediate"                                      , 
                     weight=NULL                                                  , 
                     control=list(trace=1, REPORT=100, maxit=500)                 ) {
@@ -405,10 +416,10 @@ searchR <- function(parameters=stop('Initial set of parameters must be provided'
   # library("numDeriv")
   # dans temperatures il faut que je rajoute une colonne avec les indices de temperatures en K
   
-  method <- c("Nelder-Mead","BFGS")
+  # method <- c("Nelder-Mead","BFGS")
   NbTS <- temperatures$IndiceT["NbTS"]
   
-  # si j'ai weight dans les data formatees et pas en paramtres, je les prends
+  # si j'ai weight dans les data formatees et pas en paramètres, je les prends
   if (is.null(weight)) {
     weight <- unlist(lapply(temperatures$Nests, FUN = function(x) unname(x$weight)))
     if (is.null(weight)) {
@@ -502,6 +513,7 @@ searchR <- function(parameters=stop('Initial set of parameters must be provided'
     value <- result[minL, "value"]
     
     if (conv != 1) break
+    if (stopAtMaxiter) break
     parameters <- x
     message("Convergence is not achieved. Optimization continues !")
     message(dput(parameters))
@@ -526,33 +538,38 @@ searchR <- function(parameters=stop('Initial set of parameters must be provided'
     
   } else {
     result$criteria <- "-Ln L"
-    
-    mathessian <- try(numDeriv::hessian(getFromNamespace("info.nests", ns="embryogrowth"), 
-                                        x=result$par, 
-                                        method="Richardson", 
-                                        temperatures=temperatures, 
-                                        integral=integral, 
-                                        derivate=derivate, 
-                                        weight=weight,
-                                        hatchling.metric=hatchling.metricuse, 
-                                        M0=M0, 
-                                        fixed.parameters=fixed.parameters)
-                      , silent=TRUE)
-    
-    if (inherits(mathessian, "try-error")) {
+    if (hessian) {
+      mathessian <- try(numDeriv::hessian(getFromNamespace("info.nests", ns="embryogrowth"), 
+                                          x=result$par, 
+                                          method="Richardson", 
+                                          temperatures=temperatures, 
+                                          integral=integral, 
+                                          derivate=derivate, 
+                                          weight=weight,
+                                          hatchling.metric=hatchling.metricuse, 
+                                          M0=M0, 
+                                          fixed.parameters=fixed.parameters)
+                        , silent=TRUE)
+      
+      if (inherits(mathessian, "try-error")) {
+        result$hessian <- NULL
+        res <- rep(NA, length(parameters))
+        names(res) <- names(parameters)
+      } else {
+        rownames(mathessian) <- colnames(mathessian) <- names(x)
+        rh <- SEfromHessian(mathessian, hessian=TRUE)
+        res <- rh$SE
+        result$hessian <- rh$hessian
+      }
+      
+      if (any(is.na(res))) {
+        warning("Problem in Hessian estimation. Confidence interval will not be available.")
+        # res <- rep(NA, length(parameters))
+      }
+    } else {
       result$hessian <- NULL
       res <- rep(NA, length(parameters))
       names(res) <- names(parameters)
-    } else {
-      rownames(mathessian) <- colnames(mathessian) <- names(x)
-      rh <- SEfromHessian(mathessian, hessian=TRUE)
-      res <- rh$SE
-      result$hessian <- rh$hessian
-    }
-    
-    if (any(is.na(res))) {
-      warning("Problem in Hessian estimation. Confidence interval will not be available.")
-      # res <- rep(NA, length(parameters))
     }
   }
   

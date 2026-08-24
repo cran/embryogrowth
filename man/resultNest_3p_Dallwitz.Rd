@@ -23,7 +23,7 @@ library(embryogrowth)
 data(nest)
 formated <- FormatNests(nest)
 x <- structure(c(4.88677476830268, 20.4051904475743, 31.5173105860335), 
-.Names = c("Dallwitz_b1", "Dallwitz_b2", "Dallwitz_b3"))
+names = c("Dallwitz_b1", "Dallwitz_b2", "Dallwitz_b3"))
 pfixed <- c(rK=1.208968)
 resultNest_3p_Dallwitz <- searchR(parameters=x, fixed.parameters=pfixed, 
 	temperatures=formated, integral=integral.Gompertz, M0=0.3470893, 

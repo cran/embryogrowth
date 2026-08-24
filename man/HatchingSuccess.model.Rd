@@ -41,14 +41,14 @@ plot(g)
 }
 }
 \seealso{
-Other Hatching success: 
-\code{\link{HatchingSuccess.MHmcmc}()},
-\code{\link{HatchingSuccess.MHmcmc_p}()},
-\code{\link{HatchingSuccess.fit}()},
-\code{\link{HatchingSuccess.lnL}()},
-\code{\link{logLik.HatchingSuccess}()},
-\code{\link{nobs.HatchingSuccess}()},
-\code{\link{predict.HatchingSuccess}()}
+Other Hatching success:
+\code{\link[=HatchingSuccess.MHmcmc]{HatchingSuccess.MHmcmc()}},
+\code{\link[=HatchingSuccess.MHmcmc_p]{HatchingSuccess.MHmcmc_p()}},
+\code{\link[=HatchingSuccess.fit]{HatchingSuccess.fit()}},
+\code{\link[=HatchingSuccess.lnL]{HatchingSuccess.lnL()}},
+\code{\link[=logLik.HatchingSuccess]{logLik.HatchingSuccess()}},
+\code{\link[=nobs.HatchingSuccess]{nobs.HatchingSuccess()}},
+\code{\link[=predict.HatchingSuccess]{predict.HatchingSuccess()}}
 }
 \author{
 Marc Girondot

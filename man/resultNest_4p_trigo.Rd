@@ -25,7 +25,7 @@ formated <- FormatNests(nest)
 x <- ChangeSSM(temperatures = (200:350)/10,
                parameters = resultNest_4p_SSM$par,
                initial.parameters = structure(c(3, 20, 40, 32), 
-                         .Names = c("Max", "LengthB", "LengthE", "Peak")), 
+                         names = c("Max", "LengthB", "LengthE", "Peak")), 
                control=list(maxit=1000))
 pfixed <- c(rK=2.093313)
 resultNest_4p_trigo <- searchR(parameters=x$par, fixed.parameters=pfixed, 

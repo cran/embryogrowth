@@ -127,14 +127,14 @@ plot(g.logistic, resultmcmc=mcmc, what = c("observations", "CI"))
 }
 }
 \seealso{
-Other Hatching success: 
-\code{\link{HatchingSuccess.MHmcmc}()},
-\code{\link{HatchingSuccess.MHmcmc_p}()},
-\code{\link{HatchingSuccess.lnL}()},
-\code{\link{HatchingSuccess.model}()},
-\code{\link{logLik.HatchingSuccess}()},
-\code{\link{nobs.HatchingSuccess}()},
-\code{\link{predict.HatchingSuccess}()}
+Other Hatching success:
+\code{\link[=HatchingSuccess.MHmcmc]{HatchingSuccess.MHmcmc()}},
+\code{\link[=HatchingSuccess.MHmcmc_p]{HatchingSuccess.MHmcmc_p()}},
+\code{\link[=HatchingSuccess.lnL]{HatchingSuccess.lnL()}},
+\code{\link[=HatchingSuccess.model]{HatchingSuccess.model()}},
+\code{\link[=logLik.HatchingSuccess]{logLik.HatchingSuccess()}},
+\code{\link[=nobs.HatchingSuccess]{nobs.HatchingSuccess()}},
+\code{\link[=predict.HatchingSuccess]{predict.HatchingSuccess()}}
 }
 \author{
 Marc Girondot
